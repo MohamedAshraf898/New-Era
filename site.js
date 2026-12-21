@@ -5,7 +5,7 @@
     bookingUrl: 'https://og.zohobookings.com/portal-embed#/5028020000000041009', // Zoho Bookings embed (the /portal-embed address: the normal booking page refuses to load inside another page)
     videoUrl: '', // Omar's 30-second vertical welcome video (mp4), silent with captions
     videoCaptions: { ar: '', en: '' }, // optional .vtt files for the video
-    pixelId: '', // Meta Pixel ID
+    pixelId: '982199237692355', // Meta Pixel ID
   };
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   CONFIG.api = local ? 'http://localhost:4000/api/public' : 'https://system.ogoperation.com/api/public';
