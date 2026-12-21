@@ -14,7 +14,8 @@
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem('og-lead') || '{}'); } catch { /* ignore */ }
   const token = q.get('t') || saved.token || '';
-  const lead = { name: saved.token === token ? saved.name : '', email: saved.token === token ? saved.email : '' };
+  const mine = saved.token === token;
+  const lead = { name: mine ? saved.name : '', email: mine ? saved.email : '', phone: mine ? saved.phone || '' : '' };
 
   const wa = $('tyWa');
   wa.href = `https://wa.me/971545313135?text=${encodeURIComponent(t('wa.done'))}`;
@@ -30,47 +31,37 @@
   }
 
   // no booking link yet: say what happens next and offer WhatsApp
-  if (!C.calendlyUrl) {
+  if (!C.bookingUrl) {
     $('tyH').textContent = t('ty.hNoBook');
     message('ty.noCal');
     return;
   }
 
-  // the booking calendar inside the page, name and email already filled in from the form
-  // (opened later or in another tab: the system gives them back for this request's token)
+  // the Zoho Bookings calendar inside the page, name, email and phone already filled in from the form
+  // (opened later or in another tab: the system gives them back for this request's token). Zoho tells the system
+  // about the booking itself (a Custom Function on "Booked"), matched to this lead by email or phone.
   async function calendar() {
     if (token && !lead.email) {
       const b = await fetch(`${C.api}/lead/${encodeURIComponent(token)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (b?.booked) { message('ty.booked'); return; }
-      if (b) { lead.name = b.firstName; lead.email = b.email; }
+      if (b) { lead.name = b.name || b.firstName; lead.email = b.email; lead.phone = b.phone; }
     }
-    const src = window.OG_SOURCE();
-    const url = new URL(C.calendlyUrl);
-    if (lead.name) url.searchParams.set('name', lead.name);
-    if (lead.email) url.searchParams.set('email', lead.email);
-    url.searchParams.set('hide_gdpr_banner', '1');
-    if (src.utmSource) url.searchParams.set('utm_source', src.utmSource);
-    if (src.utmCampaign) url.searchParams.set('utm_campaign', src.utmCampaign);
-    if (token) url.searchParams.set('utm_content', token.slice(0, 40)); // links the booking back to this lead
-    const cal = $('tyCal');
-    cal.className = 'ty-cal calendly-inline-widget';
-    cal.dataset.url = url.toString();
+    const p = new URLSearchParams();
+    if (lead.name) p.set('Name', lead.name);
+    if (lead.email) p.set('Email', lead.email);
+    if (lead.phone) p.set('Contact Number', lead.phone.replace(/[^\d+]/g, ''));
+    p.set('timezone', 'Asia/Dubai');
+    // the prefill lives after the # (Zoho's page reads it there); URLSearchParams writes spaces as +, Zoho wants %20
+    const src = `${C.bookingUrl}${C.bookingUrl.includes('?') ? '&' : '?'}${p.toString().replace(/\+/g, '%20')}`;
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.title = t('ty.bookTitle');
+    f.loading = 'eager';
+    f.style.cssText = 'width:100%;height:100%;border:0';
+    $('tyCal').replaceChildren(f);
     $('tyBook').hidden = false;
-    const s = document.createElement('script');
-    s.src = 'https://assets.calendly.com/assets/external/widget.js';
-    s.async = true;
-    document.body.appendChild(s);
   }
   calendar();
-
-  // Calendly tells the page when a meeting is booked: the system moves the lead to "booked" and the Pixel counts it
-  window.addEventListener('message', (e) => {
-    if (e.origin !== 'https://calendly.com' || e.data?.event !== 'calendly.event_scheduled') return;
-    const ref = e.data.payload?.event?.uri || e.data.payload?.invitee?.uri || '';
-    if (token) fetch(`${C.api}/lead/${encodeURIComponent(token)}/booked`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref }) }).catch(() => {});
-    window.OG_TRACK('Schedule', {}, token ? `${token}-booked` : undefined);
-    $('tyLater').hidden = true;
-  });
 
   $('tyLater').addEventListener('click', () => { $('tyBook').hidden = true; message('ty.laterDone'); });
 })();

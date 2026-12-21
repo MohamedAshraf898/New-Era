@@ -109,6 +109,7 @@
   const needsList = document.getElementById('needsList');
   const opened = Date.now();
   const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
+  const fullPhone = () => `${step1.elements.cc.value} ${val(step1, 'phone')}`.trim();
   const phoneOk = (v) => v.replace(/\D/g, '').length >= 6;
   // the system's service menu as of 21 Dec 2026: shown at once, then refreshed from the system,
   // so the list is never empty on a slow network, an in-app browser or a blocked request
@@ -194,13 +195,14 @@
     const email = val(step1, 'email');
     const data = await send(`${API}/lead`, {
       name, email, brand: val(step1, 'brand'),
-      phone: `${step1.elements.cc.value} ${val(step1, 'phone')}`.trim(),
+      phone: fullPhone(),
       industry: picked(step1, 'industry')[0], needs: picked(step1, 'needs'),
       locale: lang, website: val(step1, 'website'), elapsedMs: Date.now() - opened, source: window.OG_SOURCE(),
     }, document.getElementById('next1'), document.getElementById('status1'));
     if (!data?.token) return;
+    const phone = fullPhone();
     token = data.token;
-    try { sessionStorage.setItem('og-lead', JSON.stringify({ token, name, email })); } catch { /* private mode */ }
+    try { sessionStorage.setItem('og-lead', JSON.stringify({ token, name, email, phone })); } catch { /* private mode */ }
     window.OG_TRACK('Lead', { content_name: 'website form' }, token);
     step1.hidden = true;
     step2.hidden = false;

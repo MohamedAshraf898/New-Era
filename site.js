@@ -2,7 +2,7 @@
 (() => {
   // ── settings: fill these in, nothing else needs to change ──
   const CONFIG = {
-    calendlyUrl: '', // the diagnosis event link, e.g. https://calendly.com/og-operation/diagnosis
+    bookingUrl: 'https://og.zohobookings.com/portal-embed#/5028020000000041009', // Zoho Bookings embed (the /portal-embed address: the normal booking page refuses to load inside another page)
     videoUrl: '', // Omar's 30-second vertical welcome video (mp4), silent with captions
     videoCaptions: { ar: '', en: '' }, // optional .vtt files for the video
     pixelId: '', // Meta Pixel ID
