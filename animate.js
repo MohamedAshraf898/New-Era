@@ -229,7 +229,7 @@
     el.textContent = `0${suffix}`;
     gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => { el.textContent = `${Math.round(o.v)}${suffix}`; } });
   });
-  [['.stats li', 0.08], ['.logos-marquee', 0], ['.quote', 0.1]].forEach(([sel, st]) => {
+  [['.stats li', 0.08], ['.logos-marquee', 0], ['.quote', 0.1], ['.pain', 0.1], ['.pain-turn', 0], ['.faq-list details', 0.06]].forEach(([sel, st]) => {
     gsap.set(sel, { y: 50, autoAlpha: 0 });
     ScrollTrigger.batch(sel, { start: 'top 94%', once: true, onEnter: (b) => gsap.to(b, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: st }) });
   });

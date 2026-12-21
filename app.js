@@ -38,7 +38,7 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // ── reveal on scroll ──
-  const targets = document.querySelectorAll('.section-head, .card, .step, .why-list li, .contact-item, .why-copy, .request-copy, .stats li, .logos-marquee, .quote');
+  const targets = document.querySelectorAll('.section-head, .card, .step, .why-list li, .contact-item, .why-copy, .request-copy, .stats li, .logos-marquee, .quote, .pain, .pain-turn, .faq-list details');
   const animated = window.gsap && window.ScrollTrigger && document.documentElement.classList.contains('anim');
   if (!animated && 'IntersectionObserver' in window) {
     targets.forEach((el) => el.classList.add('reveal'));
