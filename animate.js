@@ -221,6 +221,19 @@
     gsap.from(l, { y: 40, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: l, start: 'top 90%', once: true } });
   });
 
+  // ══════════════ PROOF + TESTIMONIALS ══════════════
+  $$('.stats strong').forEach((el) => {
+    const m = el.textContent.match(/^(\d+)(.*)$/);
+    if (!m) return;
+    const end = +m[1]; const suffix = m[2]; const o = { v: 0 };
+    el.textContent = `0${suffix}`;
+    gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => { el.textContent = `${Math.round(o.v)}${suffix}`; } });
+  });
+  [['.stats li', 0.08], ['.logos-marquee', 0], ['.quote', 0.1]].forEach(([sel, st]) => {
+    gsap.set(sel, { y: 50, autoAlpha: 0 });
+    ScrollTrigger.batch(sel, { start: 'top 94%', once: true, onEnter: (b) => gsap.to(b, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: st }) });
+  });
+
   // ══════════════ SERVICES ══════════════
   gsap.set('.card', { y: 120, rotateX: -30, autoAlpha: 0, transformPerspective: 1000, transformOrigin: '50% 100%' });
   ScrollTrigger.batch('.card', {

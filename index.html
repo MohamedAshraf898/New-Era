@@ -10,15 +10,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
-  <link rel="stylesheet" href="animate.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="animate.css?v=16" />
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim', 'loading');</script>
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-panel lp-red"></div>
     <div class="loader-panel lp-black"></div>
-    <div class="loader-inner"><img class="loader-mark" src="logo.png?v=15" alt="" width="236" height="103" /><span class="loader-num" id="loaderNum">0</span><span class="loader-bar"><i></i></span></div>
+    <div class="loader-inner"><img class="loader-mark" src="logo.png?v=16" alt="" width="236" height="103" /><span class="loader-num" id="loaderNum">0</span><span class="loader-bar"><i></i></span></div>
   </div>
   <div class="progress" aria-hidden="true"></div>
   <a class="skip" href="#request" data-i18n="nav.cta">Start a request</a>
@@ -26,7 +26,7 @@
   <header class="nav" id="top">
     <div class="wrap nav-row">
       <a class="brand" href="#top" aria-label="OG Performance">
-        <img class="brand-logo" src="logo.png?v=15" alt="أوبريشن جين" width="236" height="103" />
+        <img class="brand-logo" src="logo.png?v=16" alt="أوبريشن جين" width="236" height="103" />
       </a>
       <nav class="links" aria-label="Main">
         <a href="#services" data-i18n="nav.services">Services</a>
@@ -87,6 +87,35 @@
       </div>
       <div class="ticker" aria-hidden="true">
         <div class="ticker-track" id="ticker"></div>
+      </div>
+    </section>
+
+    <!-- PROOF: numbers + client logos -->
+    <section class="proof" aria-labelledby="proofTitle">
+      <div class="wrap">
+        <ul class="stats">
+          <li><strong dir="ltr">420+</strong><span data-i18n="st.brands">Brands launched &amp; scaled</span></li>
+          <li><strong dir="ltr">500+</strong><span data-i18n="st.projects">Projects delivered</span></li>
+          <li><strong dir="ltr">450+</strong><span data-i18n="st.clients">Happy clients</span></li>
+          <li><strong dir="ltr">9M</strong><span data-i18n="st.reach">Audience touchpoints generated</span></li>
+        </ul>
+        <p class="logos-title" id="proofTitle" data-i18n="logos.title">Trusted by brands across the UAE</p>
+        <div class="logos-marquee">
+          <ul class="logos">
+            <li><img src="clients/min-ayah.webp" alt="Min Ayah" width="194" height="63" loading="lazy" /></li>
+            <li><img src="clients/home-ghonim.webp" alt="Home Ghonim" width="194" height="63" loading="lazy" /></li>
+            <li><img src="clients/maz.webp" alt="MAZ" width="194" height="63" loading="lazy" /></li>
+            <li><img src="clients/che.webp" alt="CHE" width="194" height="63" loading="lazy" /></li>
+            <li><img src="clients/latafa.webp" alt="لطافة" width="194" height="63" loading="lazy" /></li>
+            <li><img src="clients/baynounah.webp" alt="بينونة" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/min-ayah.webp" alt="" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/home-ghonim.webp" alt="" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/maz.webp" alt="" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/che.webp" alt="" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/latafa.webp" alt="" width="194" height="63" loading="lazy" /></li>
+            <li aria-hidden="true"><img src="clients/baynounah.webp" alt="" width="194" height="63" loading="lazy" /></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -168,6 +197,23 @@
           <li><span class="why-ico">◆</span><div><h3 data-i18n="w3.t">One team, one plan</h3><p data-i18n="w3.d">Media buyers, designers, editors and developers working from the same plan.</p></div></li>
           <li><span class="why-ico">◆</span><div><h3 data-i18n="w4.t">Measured by sales</h3><p data-i18n="w4.d">We report what matters to your business: customers, revenue and cost per result.</p></div></li>
         </ul>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section section-soft" id="clients">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker" data-i18n="tm.kicker">What our clients say</p>
+          <h2 data-i18n="tm.title">Brands that grew with us.</h2>
+        </div>
+        <div class="quotes">
+          <figure class="quote quote-lg"><blockquote data-i18n="q1.t">I've worked with many agencies before, but Operation Marketing is on another level. They start by understanding the essence of our business, then craft strategies that connect content, campaigns, and advertising with measurable goals. Within a few months, our engagement increased, and sales started showing consistent growth. They really make marketing feel simple and effective.</blockquote><figcaption><b data-i18n="q1.n">Aisha Al Qasimi</b><span data-i18n="q1.c">Sharjah, UAE</span></figcaption></figure>
+          <figure class="quote"><blockquote data-i18n="q2.t">Our social media presence was weak and inconsistent until we partnered with Operation Marketing. They created a structured content plan, optimized our ads, and helped our team understand how to engage with our audience effectively. The results were almost immediate: higher reach, better engagement, and leads that converted into real customers.</blockquote><figcaption><b data-i18n="q2.n">Latifa Al Mazrouei</b><span data-i18n="q2.c">Abu Dhabi, UAE</span></figcaption></figure>
+          <figure class="quote"><blockquote data-i18n="q3.t">Operation Marketing didn't just build us a website — they created a growth platform. The site is sleek, fast, SEO-optimized, and perfectly aligned with our brand. Every campaign we run now integrates seamlessly, and we can track real results directly from the website analytics.</blockquote><figcaption><b data-i18n="q3.n">Mohammed Al Hammadi</b><span data-i18n="q3.c">Dubai, UAE</span></figcaption></figure>
+          <figure class="quote"><blockquote data-i18n="q4.t">Our brand needed a fresh approach, and Operation Marketing Agency delivered beyond expectations. They didn't just design content — they created a full system where each post, story, and campaign had a clear purpose. We saw our engagement grow steadily, and our customers began interacting more genuinely with our content.</blockquote><figcaption><b data-i18n="q4.n">Mariam Al Falasi</b><span data-i18n="q4.c">Dubai, UAE</span></figcaption></figure>
+          <figure class="quote"><blockquote data-i18n="q5.t">Professional, creative, and results-driven. They understood our brand instantly.</blockquote><figcaption><b data-i18n="q5.n">Khalid Al Mansoori</b><span data-i18n="q5.c">Abu Dhabi, UAE</span></figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -276,7 +322,7 @@
 
   <footer class="footer">
     <div class="wrap footer-row">
-      <a class="brand" href="#top"><img class="brand-logo" src="logo.png?v=15" alt="أوبريشن جين" width="236" height="103" /></a>
+      <a class="brand" href="#top"><img class="brand-logo" src="logo.png?v=16" alt="أوبريشن جين" width="236" height="103" /></a>
       <p>© <span id="year"></span> <span data-i18n="brand.full">OG Performance</span> · <span data-i18n="footer.rights">All rights reserved.</span></p>
       <a class="footer-login" href="https://system.ogoperation.com" data-i18n="footer.login">Client login</a>
     </div>
@@ -286,10 +332,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.7-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.3 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3 0 .2 0 .8-.2 1.4Z"/></svg>
   </a>
 
-  <script src="i18n.js?v=15"></script>
+  <script src="i18n.js?v=16"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="app.js?v=15"></script>
-  <script src="animate.js?v=15"></script>
+  <script src="app.js?v=16"></script>
+  <script src="animate.js?v=16"></script>
 </body>
 </html>
