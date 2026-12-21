@@ -325,22 +325,30 @@ html[dir='rtl'] .logos { animation-name: logos-rtl; }
   .faq-list details p { padding: 0 18px 18px; }
 }
 
-/* ── platforms & payments ── */
-.platforms { margin-top: 16px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 32px; align-items: center; padding: 32px; border-radius: 24px; background: var(--grey-1); border: 1px solid var(--grey-2); }
+/* ── platforms: ads + store & payments ── */
+.platforms { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; padding: 32px; border-radius: 24px; background: var(--grey-1); border: 1px solid var(--grey-2); }
+.platforms-copy { grid-column: 1 / -1; max-width: 760px; }
 .platforms-copy h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 900; line-height: 1.25; }
 .platforms-copy p { margin-top: 10px; color: var(--grey-5); font-size: 15px; }
+.pf-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--grey-5); margin-bottom: 12px; }
+html[lang='ar'] .pf-label { letter-spacing: 0; font-size: 14px; text-transform: none; }
 .platforms-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pf { display: grid; place-items: center; height: 104px; padding: 18px 22px; border-radius: 18px; background: #fff; border: 1px solid var(--grey-2); transition: transform .2s, box-shadow .2s; }
+.pf { display: grid; place-items: center; height: 96px; padding: 16px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--grey-2); transition: transform .2s, box-shadow .2s; }
 .pf:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(0,0,0,.35); }
 .pf img { width: auto; max-width: 100%; }
-.pf-shopify img { height: 46px; }
+.pf-ad { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 17px/1 'Inter', sans-serif; letter-spacing: -0.01em; color: var(--ink); }
+.pf-ad svg { width: 30px; height: 30px; flex: none; }
+.pf-ad span { white-space: nowrap; }
+.pf-snapchat { background: #fffc00; border-color: #f2ee00; }
+.pf-shopify img { height: 44px; }
 .pf-tabby { background: #3effbf; border-color: #3effbf; }
-.pf-tabby img { height: 34px; }
-.pf-tamara img { height: 54px; }
-.pf-nomod img { height: 40px; }
+.pf-tabby img { height: 32px; }
+.pf-tamara img { height: 50px; }
+.pf-nomod img { height: 38px; }
 @media (max-width: 1000px) { .platforms { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .platforms { padding: 22px; gap: 22px; }
-  .pf { height: 84px; padding: 14px; }
-  .pf-shopify img { height: 36px; } .pf-tabby img { height: 26px; } .pf-tamara img { height: 42px; } .pf-nomod img { height: 30px; }
+  .pf { height: 78px; padding: 12px; }
+  .pf-ad { font-size: 13px; gap: 7px; } .pf-ad svg { width: 22px; height: 22px; }
+  .pf-shopify img { height: 34px; } .pf-tabby img { height: 24px; } .pf-tamara img { height: 40px; } .pf-nomod img { height: 28px; }
 }
