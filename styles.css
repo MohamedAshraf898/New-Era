@@ -330,9 +330,7 @@ html[dir='rtl'] .logos { animation-name: logos-rtl; }
 .platforms-copy { grid-column: 1 / -1; max-width: 760px; }
 .platforms-copy h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 900; line-height: 1.25; }
 .platforms-copy p { margin-top: 10px; color: var(--grey-5); font-size: 15px; }
-.pf-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--grey-5); margin-bottom: 12px; }
-html[lang='ar'] .pf-label { letter-spacing: 0; font-size: 14px; text-transform: none; }
-.platforms-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+html[lang='ar'] .platforms-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pf { display: grid; place-items: center; height: 96px; padding: 16px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--grey-2); transition: transform .2s, box-shadow .2s; }
 .pf:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(0,0,0,.35); }
 .pf img { width: auto; max-width: 100%; }

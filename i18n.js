@@ -100,8 +100,6 @@ window.OG_I18N = {
     "pl.d": "We run your campaigns on the platforms your customers use, build your store on Shopify, and connect buy-now-pay-later and payment links, so nothing stands between your ad and the checkout.",
     "wa.msg": "Hi OG team, I found you through your website and I'd like a free audit for my business.",
     "wa.done": "Hi OG team, I just sent a request on your website and I'd like to continue here on WhatsApp.",
-    "pl.ads": "Ad platforms",
-    "pl.store": "Store & payments",
     switchTo: 'العربية',
   },
   ar: {
@@ -204,8 +202,6 @@ window.OG_I18N = {
     "pl.d": "ندير حملاتك على المنصات التي يستخدمها عملاؤك، ونبني متجرك على شوبيفاي، ونربطه بخدمات التقسيط وروابط الدفع، حتى لا يقف شيء بين إعلانك وصفحة الدفع.",
     "wa.msg": "مرحبًا فريق أوبريشن، وصلت إليكم من الموقع وأرغب في تحليل مجاني لنشاطي التجاري.",
     "wa.done": "مرحبًا فريق أوبريشن، أرسلت طلبًا للتو على الموقع وأرغب في متابعة الحديث هنا على واتساب.",
-    "pl.ads": "منصات الإعلانات",
-    "pl.store": "المتجر والدفع",
     switchTo: 'الإنجليزية',
   },
 };
