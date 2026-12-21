@@ -279,8 +279,8 @@
 
   // ══════════════ REQUEST ══════════════
   gsap.fromTo('#request', { clipPath: 'inset(6% 5% 6% 5% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '#request', start: 'top bottom', end: 'top 25%', scrub: true } });
-  gsap.from('.form', { y: 140, rotate: () => 5 * dir(), autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.form', start: 'top 92%', once: true } });
-  gsap.from('.form .field, .form-foot', { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05, scrollTrigger: { trigger: '.form', start: 'top 80%', once: true } });
+  gsap.from('.lead-card', { y: 140, rotate: () => 5 * dir(), autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.lead-card', start: 'top 92%', once: true } });
+  gsap.from('#leadStep1 > *', { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.04, scrollTrigger: { trigger: '.lead-card', start: 'top 80%', once: true } });
   gsap.from('.request-points li', { x: () => -50 * dir(), autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.request-points', start: 'top 92%', once: true } });
 
   // ══════════════ CONTACT + FOOTER ══════════════
@@ -293,15 +293,12 @@
     .to('.wa-float svg', { rotate: 14, duration: 0.07, repeat: 7, yoyo: true, ease: 'none' })
     .to('.wa-float svg', { rotate: 0, duration: 0.2 });
 
-  // success screen of the form
-  const done = $('#done');
+  // screen 2 of the form slides in
+  const step2 = $('#leadStep2');
   new MutationObserver(() => {
-    if (done.hidden) return;
-    gsap.timeline()
-      .from(done, { scale: 0.85, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.8)' })
-      .from('.done-ico', { scale: 0, rotate: -270, duration: 1, ease: 'back.out(2.5)' }, '<.1')
-      .from('.done > :not(.done-ico)', { y: 20, autoAlpha: 0, stagger: 0.1, duration: 0.6 }, '<.3');
-  }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
+    if (step2.hidden) return;
+    gsap.from('#leadStep2 > *', { x: () => -30 * dir(), autoAlpha: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04 });
+  }).observe(step2, { attributes: true, attributeFilter: ['hidden'] });
 
   // ══════════════ LANGUAGE SWITCH ══════════════
   document.addEventListener('og:lang', () => {

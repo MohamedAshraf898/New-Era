@@ -1,7 +1,6 @@
 (() => {
   const I18N = window.OG_I18N;
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const API = local ? 'http://localhost:4000/api/public/website-request' : 'https://system.ogoperation.com/api/public/website-request';
+  const API = window.OG_CONFIG.api;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
   // ── language ──
@@ -15,6 +14,8 @@
     html.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = t('meta.title');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    window.OG_RENDER_NEEDS?.();
     document.getElementById('langBtn').textContent = t('switchTo');
     const items = t('ticker');
     const row = items.map((s) => `<span>${s}</span>`).join('');
@@ -102,65 +103,111 @@
     targets.forEach((el) => io.observe(el));
   }
 
-  // ── request form ──
-  const form = document.getElementById('requestForm');
-  const done = document.getElementById('done');
-  const status = document.getElementById('formStatus');
-  const submit = document.getElementById('submitBtn');
+  // ── lead form: screen 1 (required) → screen 2 (optional) → thank-you page ──
+  const step1 = document.getElementById('leadStep1');
+  const step2 = document.getElementById('leadStep2');
+  const needsList = document.getElementById('needsList');
   const opened = Date.now();
   const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
   const phoneOk = (v) => v.replace(/\D/g, '').length >= 6;
+  let services = [];
+  let token = '';
 
-  const fieldOf = (name) => form.elements[name].closest('.field');
-  function check() {
-    const v = (n) => form.elements[n].value.trim();
+  // the services and prices come from the system's own menu, so the form and the invoice always agree
+  const money = (n) => Number(n).toLocaleString(lang === 'ar' ? 'ar-AE' : 'en-US');
+  const priceText = (s) => (s.priceType === 'PERCENT_OF_SPEND' ? t('l.pct').replace('{n}', money(s.price))
+    : `${money(s.price)} ${t('l.aed')}${s.priceType === 'MONTHLY' ? ` ${t('l.monthly')}` : ''}`);
+  function renderNeeds() {
+    if (!needsList) return;
+    const picked = new Set([...needsList.querySelectorAll('input:checked')].map((i) => i.value));
+    needsList.querySelectorAll('.need:not(.need-diag)').forEach((el) => el.remove());
+    const diag = needsList.querySelector('.need-diag');
+    services.forEach((s) => {
+      const el = document.createElement('label');
+      el.className = 'need';
+      el.innerHTML = '<input type="checkbox" name="needs" /><span class="need-name"></span><span class="need-price"></span>';
+      el.querySelector('input').value = s.id;
+      el.querySelector('input').checked = picked.has(s.id);
+      el.querySelector('.need-name').textContent = (lang === 'ar' && s.nameAr) || s.name;
+      el.querySelector('.need-price').textContent = priceText(s);
+      needsList.insertBefore(el, diag);
+    });
+  }
+  window.OG_RENDER_NEEDS = renderNeeds;
+  fetch(`${API}/services`).then((r) => r.json()).then((b) => { services = b.items || []; renderNeeds(); }).catch(() => {});
+  // "diagnose me" and a service exclude each other
+  needsList?.addEventListener('change', (e) => {
+    if (!e.target.checked) return;
+    const diag = e.target.value === 'DIAGNOSE';
+    needsList.querySelectorAll('input').forEach((i) => { if (i !== e.target && (diag || i.value === 'DIAGNOSE')) i.checked = false; });
+  });
+
+  const field = (form, name) => form.querySelector(`[name="${name}"]`)?.closest('.field');
+  const val = (form, name) => (form.elements[name]?.value ?? '').trim();
+  const picked = (form, name) => [...form.querySelectorAll(`[name="${name}"]:checked`)].map((i) => i.value);
+  function check1() {
     const bad = {
-      name: v('name').length < 2,
-      email: !emailOk(v('email')),
-      phone: !phoneOk(v('phone')),
-      message: v('message').length < 5,
+      name: val(step1, 'name').length < 2,
+      phone: !phoneOk(val(step1, 'phone')),
+      email: !emailOk(val(step1, 'email')),
+      brand: !val(step1, 'brand'),
+      industry: !picked(step1, 'industry').length,
+      needs: !picked(step1, 'needs').length,
     };
-    Object.entries(bad).forEach(([n, isBad]) => fieldOf(n).classList.toggle('invalid', isBad));
+    Object.entries(bad).forEach(([n, isBad]) => field(step1, n)?.classList.toggle('invalid', isBad));
     return !Object.values(bad).some(Boolean);
   }
-  form.addEventListener('input', (e) => { const f = e.target.closest('.field'); if (f?.classList.contains('invalid')) check(); });
+  step1.addEventListener('input', (e) => { if (e.target.closest('.field')?.classList.contains('invalid')) check1(); });
+  step1.addEventListener('change', (e) => { if (e.target.closest('.field')?.classList.contains('invalid')) check1(); });
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    status.textContent = '';
-    if (!check()) { form.querySelector('.invalid input, .invalid textarea')?.focus(); return; }
-    const v = (n) => form.elements[n].value.trim();
-    const label = submit.querySelector('[data-i18n]');
-    submit.disabled = true;
+  async function send(url, body, btn, statusEl) {
+    const label = btn.querySelector('[data-i18n]') || btn;
+    btn.disabled = true;
     label.textContent = t('f.sending');
+    statusEl.textContent = '';
     try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          name: v('name'), company: v('company'), email: v('email'),
-          phone: `${form.elements.cc.value} ${v('phone')}`.trim(),
-          service: v('service'), budget: v('budget'), message: v('message'),
-          locale: lang, website: v('website'), elapsedMs: Date.now() - opened,
-        }),
-      });
-      if (res.ok) {
-        form.hidden = true;
-        done.hidden = false;
-        done.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-      const body = await res.json().catch(() => ({}));
-      if (res.status === 400 && body?.error?.fields) {
-        Object.keys(body.error.fields).forEach((n) => form.elements[n] && fieldOf(n)?.classList.add('invalid'));
-      } else {
-        status.textContent = res.status === 429 ? t('e.limit') : t('e.generic');
-      }
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data;
+      if (res.status === 400 && data?.error?.fields) Object.keys(data.error.fields).forEach((n) => field(step1, n)?.classList.add('invalid'));
+      else statusEl.textContent = res.status === 429 ? t('e.limit') : t('e.generic');
     } catch {
-      status.textContent = t('e.generic');
+      statusEl.textContent = t('e.generic');
     } finally {
-      submit.disabled = false;
-      label.textContent = t('f.submit');
+      btn.disabled = false;
+      label.textContent = t(label.dataset.i18n);
     }
+    return null;
+  }
+
+  step1.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!check1()) { step1.querySelector('.invalid input')?.focus(); return; }
+    const name = val(step1, 'name');
+    const email = val(step1, 'email');
+    const data = await send(`${API}/lead`, {
+      name, email, brand: val(step1, 'brand'),
+      phone: `${step1.elements.cc.value} ${val(step1, 'phone')}`.trim(),
+      industry: picked(step1, 'industry')[0], needs: picked(step1, 'needs'),
+      locale: lang, website: val(step1, 'website'), elapsedMs: Date.now() - opened, source: window.OG_SOURCE(),
+    }, document.getElementById('next1'), document.getElementById('status1'));
+    if (!data?.token) return;
+    token = data.token;
+    try { sessionStorage.setItem('og-lead', JSON.stringify({ token, name, email })); } catch { /* private mode */ }
+    window.OG_TRACK('Lead', { content_name: 'website form' }, token);
+    step1.hidden = true;
+    step2.hidden = false;
+    document.getElementById('stepBar2').classList.add('on');
+    step2.closest('.lead-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  const thanks = () => { location.href = `thanks.html?t=${encodeURIComponent(token)}&lang=${lang}`; };
+  document.getElementById('skip2').addEventListener('click', thanks);
+  step2.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const one = (n) => picked(step2, n)[0] || null;
+    const body = { link: val(step2, 'link'), sales: one('sales'), adSpend: one('adSpend'), problem: one('problem'), startWhen: one('startWhen'), message: val(step2, 'message') };
+    const ok = await send(`${API}/lead/${encodeURIComponent(token)}/details`, body, document.getElementById('send2'), document.getElementById('status2'));
+    if (ok) thanks();
   });
 })();
