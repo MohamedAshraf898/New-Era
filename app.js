@@ -110,7 +110,9 @@
   const opened = Date.now();
   const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
   const phoneOk = (v) => v.replace(/\D/g, '').length >= 6;
-  let services = [];
+  // the system's service menu as of 21 Dec 2026: shown at once, then refreshed from the system,
+  // so the list is never empty on a slow network, an in-app browser or a blocked request
+  let services = [{"id": "svc2c4eaa528805512d5f4693", "name": "Photo shoot", "nameAr": "جلسة تصوير", "price": 750, "priceType": "FIXED", "minSpend": null}, {"id": "svc10bbeeaffddc1cc33adc66", "name": "Shopify store", "nameAr": "متجر Shopify", "price": 1000, "priceType": "FIXED", "minSpend": null}, {"id": "svc32bac4eb910bb6838efc33", "name": "Ads management", "nameAr": "إدارة إعلانات", "price": 20, "priceType": "PERCENT_OF_SPEND", "minSpend": 3000}, {"id": "svc86dc2e3d73038667b0202e", "name": "Monthly social media management", "nameAr": "إدارة سوشيال ميديا شهرية", "price": 2000, "priceType": "MONTHLY", "minSpend": null}];
   let token = '';
 
   // the services and prices come from the system's own menu, so the form and the invoice always agree
@@ -134,7 +136,12 @@
     });
   }
   window.OG_RENDER_NEEDS = renderNeeds;
-  fetch(`${API}/services`).then((r) => r.json()).then((b) => { services = b.items || []; renderNeeds(); }).catch(() => {});
+  const loadServices = (tries) => fetch(`${API}/services`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((b) => { if (b.items?.length) { services = b.items; renderNeeds(); } })
+    .catch(() => { if (tries > 1) setTimeout(() => loadServices(tries - 1), 2000); });
+  renderNeeds();
+  loadServices(3);
   // "diagnose me" and a service exclude each other
   needsList?.addEventListener('change', (e) => {
     if (!e.target.checked) return;
