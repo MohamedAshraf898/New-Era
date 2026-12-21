@@ -241,18 +241,16 @@ html[dir='rtl'] .stats strong { text-align: right; }
 .stats span { font-size: 15px; color: rgba(255,255,255,.65); font-weight: 600; }
 .logos-title { margin-top: 52px; text-align: center; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: rgba(255,255,255,.5); }
 html[lang='ar'] .logos-title { letter-spacing: 0; font-size: 15px; text-transform: none; }
-.logos-marquee { margin-top: 24px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-.logos { list-style: none; padding: 0; margin: 0; display: flex; gap: 12px; width: max-content; animation: logos 28s linear infinite; }
-html[dir='rtl'] .logos { animation-name: logos-rtl; }
-.logos-marquee:hover .logos { animation-play-state: paused; }
+.logos-marquee { margin-top: 24px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; cursor: grab; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.logos-marquee::-webkit-scrollbar { display: none; }
+.logos-marquee.dragging { cursor: grabbing; user-select: none; }
+.logos-marquee.dragging img { pointer-events: none; }
+.logos { list-style: none; padding: 0; margin: 0; display: flex; gap: 12px; width: max-content; }
 .logos li { flex: none; width: 190px; display: grid; place-items: center; height: 92px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); padding: 14px; transition: border-color .2s, background .2s; }
 .logos li:hover { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); }
 .logos img { max-height: 48px; width: auto; opacity: .85; transition: opacity .2s; }
 .logos li:hover img { opacity: 1; }
-/* track holds the set twice; moving by half (plus half a gap) loops seamlessly */
-@keyframes logos { to { transform: translateX(calc(-50% - 6px)); } }
-@keyframes logos-rtl { to { transform: translateX(calc(50% + 6px)); } }
-@media (prefers-reduced-motion: reduce) { .logos { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .logos li[aria-hidden] { display: none; } }
+.logos .logo-color img { opacity: 1; max-height: 60px; }
 
 /* ── testimonials ── */
 .section-soft { background: var(--grey-1); }
@@ -279,7 +277,6 @@ html[dir='rtl'] .logos { animation-name: logos-rtl; }
   .stats li { padding: 18px; }
   .stats span { font-size: 13px; }
   .logos li { width: 150px; height: 76px; }
-  .logos { animation-duration: 22s; }
   .quotes { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 12px; scrollbar-width: none; }
   .quotes::-webkit-scrollbar { display: none; }
   .quote { flex: 0 0 86%; scroll-snap-align: center; padding: 24px; }

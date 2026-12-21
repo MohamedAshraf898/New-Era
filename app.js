@@ -42,6 +42,57 @@
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // ── client logos: scroll on their own, and can be dragged, swiped or scrolled by hand ──
+  (() => {
+    const box = document.querySelector('.logos-marquee');
+    if (!box) return;
+    const list = box.querySelector('.logos');
+    const first = list.querySelector('li');
+    const firstCopy = list.querySelector('li[aria-hidden]');
+    const period = () => firstCopy.offsetLeft - first.offsetLeft; // width of one full set of logos
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const speed = () => (innerWidth < 640 ? 65 : 80); // px per second
+    let pos = 0; let last = 0; let pausedUntil = 0; let hovering = false; let drag = null;
+    const wrap = () => { const p = period(); if (p <= 0) return; if (pos >= p) pos -= p; if (pos < 0) pos += p; };
+    const hold = (ms = 1500) => { pausedUntil = performance.now() + ms; };
+    // Arabic moves the other way, so the strip starts one set in
+    if (document.documentElement.dir === 'rtl') pos = period();
+    box.scrollLeft = pos;
+    function tick(now) {
+      const dt = last ? Math.min(now - last, 64) / 1000 : 0; last = now;
+      if (!still && !drag && !hovering && now > pausedUntil) {
+        pos += (document.documentElement.dir === 'rtl' ? -1 : 1) * speed() * dt;
+        wrap(); box.scrollLeft = pos;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    // the person scrolled it (touch swipe, trackpad, keyboard): follow them, loop, and wait before moving again
+    box.addEventListener('scroll', () => {
+      if (Math.abs(box.scrollLeft - pos) < 2) return;
+      pos = box.scrollLeft; const before = pos; wrap(); if (pos !== before) box.scrollLeft = pos; hold();
+    }, { passive: true });
+    box.addEventListener('mouseenter', () => { hovering = true; });
+    box.addEventListener('mouseleave', () => { hovering = false; hold(600); });
+    box.addEventListener('touchstart', () => hold(2500), { passive: true });
+    // mouse drag on desktop
+    box.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, start: box.scrollLeft, moved: false };
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 3) { drag.moved = true; box.classList.add('dragging'); }
+      pos = drag.start - dx; wrap(); box.scrollLeft = pos;
+    });
+    const end = () => { if (!drag) return; drag = null; box.classList.remove('dragging'); hold(); };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    document.addEventListener('og:lang', () => { pos = document.documentElement.dir === 'rtl' ? period() : 0; box.scrollLeft = pos; });
+  })();
+
   // ── reveal on scroll ──
   const targets = document.querySelectorAll('.section-head, .card, .step, .why-list li, .contact-item, .why-copy, .request-copy, .stats li, .logos-marquee, .quote, .pain, .pain-turn, .faq-list details, .pf');
   const animated = window.gsap && window.ScrollTrigger && document.documentElement.classList.contains('anim');
