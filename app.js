@@ -19,6 +19,11 @@
     const items = t('ticker');
     const row = items.map((s) => `<span>${s}</span>`).join('');
     document.getElementById('ticker').innerHTML = row + row; // twice for a seamless loop
+    // WhatsApp links open with a ready message in the page's language
+    document.querySelectorAll('a[href^="https://wa.me/"]').forEach((el) => {
+      const msg = t(el.dataset.wa === 'done' ? 'wa.done' : 'wa.msg');
+      el.href = `https://wa.me/971545313135?text=${encodeURIComponent(msg)}`;
+    });
     document.dispatchEvent(new CustomEvent('og:lang'));
   }
   document.getElementById('langBtn').addEventListener('click', () => {
@@ -38,7 +43,7 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // ── reveal on scroll ──
-  const targets = document.querySelectorAll('.section-head, .card, .step, .why-list li, .contact-item, .why-copy, .request-copy, .stats li, .logos-marquee, .quote, .pain, .pain-turn, .faq-list details');
+  const targets = document.querySelectorAll('.section-head, .card, .step, .why-list li, .contact-item, .why-copy, .request-copy, .stats li, .logos-marquee, .quote, .pain, .pain-turn, .faq-list details, .pf');
   const animated = window.gsap && window.ScrollTrigger && document.documentElement.classList.contains('anim');
   if (!animated && 'IntersectionObserver' in window) {
     targets.forEach((el) => el.classList.add('reveal'));
