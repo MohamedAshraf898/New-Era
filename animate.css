@@ -9,7 +9,7 @@
 .lp-black { background: var(--black); }
 .loader-inner { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 22px; color: #fff; }
 .loader-mark { display: block; width: min(300px, 70vw); height: auto; filter: drop-shadow(0 0 30px rgba(225,6,0,.45)); }
-.loader-num { font: 900 15px 'Inter', sans-serif; letter-spacing: .2em; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+.loader-num { font: 900 15px var(--font); letter-spacing: .2em; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
 .loader-num::after { content: '%'; }
 .loader-bar { width: 180px; height: 2px; background: rgba(255,255,255,.12); overflow: hidden; border-radius: 2px; }
 .loader-bar i { display: block; height: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
@@ -61,10 +61,10 @@ html[dir='rtl'] .dash-row b i { transform-origin: right; background: linear-grad
 
 /* ── mega marquee ── */
 .mega { user-select: none; -webkit-user-select: none; overflow: hidden; background: var(--white); padding: 36px 0 8px; }
-.mega-track { display: flex; gap: 48px; width: max-content; font: 900 clamp(64px, 12vw, 170px)/1 'Inter', sans-serif; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; color: var(--black); }
+.mega-track { display: flex; gap: 48px; width: max-content; font: 900 clamp(64px, 12vw, 170px)/1 var(--font); letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; color: var(--black); }
 .mega-track .out { color: transparent; -webkit-text-stroke: 2px var(--red); }
 .mega-track .star { color: var(--red); }
-html[lang='ar'] .mega-track [data-i18n] { font-family: 'Cairo', sans-serif; letter-spacing: 0; line-height: 1.25; }
+html[lang='ar'] .mega-track [data-i18n] { font-family: var(--font); letter-spacing: 0; line-height: 1.25; }
 html[lang='ar'] .mega-track .out[data-i18n] { color: var(--red); -webkit-text-stroke: 0; }
 
 /* ── kicker line ── */
@@ -86,7 +86,7 @@ html[dir='rtl'].anim .kicker::before { transform-origin: right; }
 .anim .card:hover::after { opacity: 1; }
 .anim .card h3, .anim .card p, .anim .card-num { position: relative; z-index: 1; }
 .anim .card-num { font-variant-numeric: tabular-nums; }
-.card-big { position: absolute; inset-inline-end: 18px; top: 6px; font: 900 110px/1 'Inter', sans-serif; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(0,0,0,.07); pointer-events: none; transition: -webkit-text-stroke-color .3s; }
+.card-big { position: absolute; inset-inline-end: 18px; top: 6px; font: 900 110px/1 var(--font); letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(0,0,0,.07); pointer-events: none; transition: -webkit-text-stroke-color .3s; }
 .card:hover .card-big { -webkit-text-stroke-color: rgba(225,6,0,.5); }
 .card-red .card-big { -webkit-text-stroke-color: rgba(255,255,255,.25); }
 
