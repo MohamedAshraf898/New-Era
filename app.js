@@ -215,7 +215,7 @@
   step2.addEventListener('submit', async (e) => {
     e.preventDefault();
     const one = (n) => picked(step2, n)[0] || null;
-    const body = { link: val(step2, 'link'), sales: one('sales'), adSpend: one('adSpend'), problem: one('problem'), startWhen: one('startWhen'), message: val(step2, 'message') };
+    const body = { link: val(step2, 'link'), sales: one('sales'), adSpend: one('adSpend'), problem: picked(step2, 'problem'), startWhen: one('startWhen'), message: val(step2, 'message') };
     const ok = await send(`${API}/lead/${encodeURIComponent(token)}/details`, body, document.getElementById('send2'), document.getElementById('status2'));
     if (ok) thanks();
   });
