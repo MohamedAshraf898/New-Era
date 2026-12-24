@@ -44,5 +44,6 @@
     window.fbq('track', 'PageView');
   }
   // eventID is the lead's token, so a later server-side event for the same lead is not counted twice
+  window.OG_TRACK_CUSTOM = (event, params = {}) => { if (window.fbq) window.fbq('trackCustom', event, params); };
   window.OG_TRACK = (event, params = {}, eventID) => { if (window.fbq) window.fbq('track', event, params, eventID ? { eventID } : undefined); };
 })();

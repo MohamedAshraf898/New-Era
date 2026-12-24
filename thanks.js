@@ -11,6 +11,11 @@
   document.title = t('ty.title');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
 
+  // a service order: only the first line changes, the booking below stays as an option
+  if (q.get('for') === 'order') document.querySelector('.ty-ok [data-i18n="ty.ok"]').textContent = t('o.thanks');
+  // English lives at /en/
+  if (lang === 'en') document.querySelectorAll('a[href="./"]').forEach((a) => { a.href = 'en/'; });
+
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem('og-lead') || '{}'); } catch { /* ignore */ }
   const token = q.get('t') || saved.token || '';

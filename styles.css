@@ -5,8 +5,8 @@
 @font-face { font-family: 'Thmanyah Sans'; src: url('https://system.ogoperation.com/fonts/thmanyahsans-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
 :root {
-  --red: #e10600;
-  --red-dark: #b30500;
+  --red: #ed1b25;
+  --red-dark: #c9121b;
   --black: #0b0b0b;
   --ink: #141414;
   --grey-1: #f5f5f4;

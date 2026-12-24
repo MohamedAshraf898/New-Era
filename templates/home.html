@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{head}}
+<link rel="icon" href="{{base}}icon.webp" type="image/webp">
+<link rel="preload" href="https://system.ogoperation.com/fonts/thmanyahserifdisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://system.ogoperation.com/fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{base}}home.css?v={{v}}">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top"><img src="{{base}}icon.webp" alt="{{x.home}}" width="192" height="192"></a>
+  <nav aria-label="{{x.nav}}"><a href="#prices" data-i18n="nav.prices"></a><a href="#work" data-i18n="nav.work"></a><a href="#faq" data-i18n="nav.faq"></a></nav>
+  <div class="end"><a id="langBtn" href="{{other.href}}" lang="{{other.lang}}">{{other.name}}</a><a class="btn" href="#ask" data-go="diagnose" data-place="header" data-i18n="cta.main"></a></div>
+</div></header>
+<main id="top">
+<section class="hero"><div class="wrap">
+  <h1>{{h1}}</h1>
+  <p data-i18n="h1.sub"></p>
+  <div class="cta"><a class="btn" href="#ask" data-go="diagnose" data-place="hero" data-i18n="cta.main"></a><a class="btn line" href="#prices" data-order data-place="hero" data-i18n="cta.order"></a></div>
+  <!-- the cover, without a play button until Operation-Gen's own video is ready -->
+  <div class="film"><span data-i18n="h1.video"></span></div>
+</div></section>
+<section class="sec" id="work"><div class="wrap">
+  <h2 data-i18n="n.title"></h2>
+  <dl class="nums"><div><dt>MAZ</dt><dd>×5</dd><dd data-i18n="n1"></dd></div><div><dt>{{x.cloud}}</dt><dd>×10</dd><dd data-i18n="n2"></dd></div><div><dt>{{x.bay}}</dt><dd>×9</dd><dd data-i18n="n2"></dd></div></dl>
+  <div class="logos">{{logos}}</div>
+  {{allwork}}
+</div></section>
+<section class="sec warm" id="prices"><div class="wrap">
+  <h2 data-i18n="s.title"></h2>
+  <ul class="price">
+    <li data-service="shoot"><div><h3 data-i18n="s.shoot"></h3><p data-i18n="s.shoot.d"></p></div><div class="p"><b data-price>{{price.shoot}}</b><s>1,500</s></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.shoot}}"></button></li>
+    <li data-service="store"><div><h3 data-i18n="s.store"></h3><p data-i18n="s.store.d"></p></div><div class="p"><b data-price>{{price.store}}</b><s>3,000</s></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.store}}"></button></li>
+    <li data-service="ads"><div><h3 data-i18n="s.ads"></h3><p data-i18n="s.ads.d"></p></div><div class="p"><b data-price>{{price.ads}}</b><small data-i18n="s.month"></small><s>3,000</s></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.ads}}"></button></li>
+    <li data-service="social"><div><h3 data-i18n="s.social"></h3><p data-i18n="s.social.d"></p></div><div class="p"><b data-price>{{price.social}}</b><small data-i18n="s.month"></small><s>2,500</s></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.social}}"></button></li>
+    <li data-service="design"><div><h3 data-i18n="s.design"></h3><p data-i18n="s.design.d"></p></div><div class="p"><b data-price>{{price.design}}</b><small data-i18n="s.design.each"></small></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.design}}"></button></li>
+    <li data-service="edit"><div><h3 data-i18n="s.edit"></h3><p data-i18n="s.edit.d"></p></div><div class="p"><b data-price>{{price.edit}}</b><small data-i18n="s.edit.each"></small></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.edit}}"></button></li>
+    <li data-service="brand"><div><h3 data-i18n="s.brand"></h3><p data-i18n="s.brand.d"></p></div><div class="p"><b data-price>{{price.brand}}</b></div><button class="add" type="button" aria-pressed="false" aria-label="{{add.brand}}"></button></li>
+  </ul>
+  <div class="total" id="total" hidden><span><b id="totalNames"></b><span id="totalSum"></span></span><a class="btn" href="#ask" data-go="order" data-place="prices" data-i18n="s.finish"></a></div>
+</div></section>
+<section class="sec" id="how"><div class="wrap">
+  <h2 data-i18n="w.title"></h2>
+  <ol class="steps"><li><h3 data-i18n="w1"></h3><p data-i18n="w1.d"></p></li><li><h3 data-i18n="w2"></h3><p data-i18n="w2.d"></p></li><li><h3 data-i18n="w3"></h3><p data-i18n="w3.d"></p></li><li><h3 data-i18n="w4"></h3><p data-i18n="w4.d"></p></li><li><h3 data-i18n="w5"></h3><p data-i18n="w5.d"></p></li><li><h3 data-i18n="w6"></h3><p data-i18n="w6.d"></p></li></ol>
+</div></section>
+<section class="sec" id="team" style="padding-top:0"><div class="wrap"><div class="power">
+  <h2 data-i18n="t.title"></h2>
+  <p data-i18n="t.sub"></p>
+  <ul><li data-i18n="t1"></li><li data-i18n="t2"></li><li data-i18n="t3"></li><li data-i18n="t4"></li><li data-i18n="t5"></li><li data-i18n="t6"></li></ul>
+</div></div></section>
+<section class="sec warm" id="portal"><div class="wrap two">
+  <div><h2 data-i18n="o2.title"></h2><p class="lead" data-i18n="o2.sub"></p></div>
+  <figure class="mock" aria-label="{{x.mock}}"><div class="bar"><b data-i18n="o2.bar"></b><img src="{{base}}icon-white.webp" alt="" width="26" height="26" loading="lazy"></div>
+    <div class="tiles"><p>{{o2.1}}<i style="width:70%"></i></p><p>{{o2.2}}<i style="width:52%"></i></p></div>
+    <div class="chart" aria-hidden="true"><i style="height:34%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:61%"></i><i style="height:74%"></i><i style="height:96%"></i></div>
+    <ol><li class="ok" data-i18n="w3"></li><li class="ok" data-i18n="w4"></li><li data-i18n="w5"></li></ol>
+  </figure>
+</div></section>
+<section class="sec faq" id="faq"><div class="wrap">
+  <h2 data-i18n="f.title"></h2>
+  <div class="list">
+{{faq}}
+  </div>
+</div></section>
+<section class="sec warm ask" id="ask"><div class="wrap">
+  <h2 data-title="diagnose" data-i18n="r.title"></h2><h2 data-title="order" data-i18n="o.title" hidden></h2>
+  <div class="card">
+    <div class="mode" role="group" aria-label="{{x.mode}}"><button type="button" data-mode="diagnose" aria-pressed="true" data-i18n="o.mode1"></button><button type="button" data-mode="order" aria-pressed="false" data-i18n="o.mode2"></button></div>
+    <div class="prog" id="prog"><span id="progText" aria-live="polite"></span><i id="stepBar1" class="on"></i><i id="stepBar2"></i><i id="stepBar3"></i></div>
+    <form id="leadStep1" novalidate>
+      <div data-step="1">
+        <fieldset id="pickBox" hidden><legend data-i18n="o.pick"></legend><div id="needsList"></div><p class="sum" id="formSum"></p><p class="err" id="pickErr" role="alert" data-i18n="o.err" hidden></p></fieldset>
+        <label><span data-i18n="r.name"></span><input name="name" autocomplete="name" maxlength="120" required></label>
+        <label><span data-i18n="r.phone"></span><span class="phone"><select id="f-cc" name="cc" aria-label="{{x.cc}}" autocomplete="tel-country-code"><option value="+971">🇦🇪 +971</option><option value="+966">🇸🇦 +966</option><option value="+965">🇰🇼 +965</option><option value="+973">🇧🇭 +973</option><option value="+974">🇶🇦 +974</option><option value="+968">🇴🇲 +968</option><option value="+20">🇪🇬 +20</option></select><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="5X XXX XXXX" maxlength="30" required></span></label>
+        <label><span data-i18n="r.email"></span><input name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="200" required></label>
+        <label><span data-i18n="r.brand"></span><input name="brand" autocomplete="organization" maxlength="160" required></label>
+        <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+      </div>
+      <p class="err" id="status1" role="alert" hidden></p>
+      <button class="btn" id="next1" data-i18n="r.next"></button>
+    </form>
+    <form id="leadStep2" novalidate hidden>
+      <div data-step="2">
+        <fieldset><legend data-i18n="r.q5"></legend><div class="chips"><label><input type="radio" name="industry" value="FASHION"><span>{{r.o5:0}}</span></label><label><input type="radio" name="industry" value="BEAUTY"><span>{{r.o5:1}}</span></label><label><input type="radio" name="industry" value="FOOD"><span>{{r.o5:2}}</span></label><label><input type="radio" name="industry" value="HOME"><span>{{r.o5:3}}</span></label><label><input type="radio" name="industry" value="ELECTRONICS"><span>{{r.o5:4}}</span></label><label><input type="radio" name="industry" value="SERVICES"><span>{{r.o5:5}}</span></label><label><input type="radio" name="industry" value="OTHER"><span>{{r.o5:6}}</span></label></div></fieldset>
+        <label><span data-i18n="r.q6"></span><input name="link" dir="ltr" placeholder="instagram.com/..." maxlength="500" required></label>
+        <fieldset><legend data-i18n="r.q7"></legend><div class="chips"><label><input type="radio" name="sales" value="UNDER_10K"><span>{{r.o7:0}}</span></label><label><input type="radio" name="sales" value="10K_50K"><span>{{r.o7:1}}</span></label><label><input type="radio" name="sales" value="50K_150K"><span>{{r.o7:2}}</span></label><label><input type="radio" name="sales" value="OVER_150K"><span>{{r.o7:3}}</span></label></div></fieldset>
+        <fieldset><legend data-i18n="r.q8"></legend><div class="chips"><label><input type="radio" name="adSpend" value="NONE"><span>{{r.o8:0}}</span></label><label><input type="radio" name="adSpend" value="UNDER_2K"><span>{{r.o8:1}}</span></label><label><input type="radio" name="adSpend" value="2K_5K"><span>{{r.o8:2}}</span></label><label><input type="radio" name="adSpend" value="OVER_5K"><span>{{r.o8:3}}</span></label></div></fieldset>
+      </div>
+      <div data-step="3" hidden>
+        <fieldset><legend data-i18n="r.q9"></legend><div class="chips"><label><input type="checkbox" name="problem" value="ADS_NOT_SELLING"><span data-i18n="g1"></span></label><label><input type="checkbox" name="problem" value="SITE_NOT_SELLING"><span data-i18n="g2"></span></label><label><input type="checkbox" name="problem" value="CONTENT_NOT_STOPPING"><span data-i18n="g3"></span></label><label><input type="checkbox" name="problem" value="JUST_STARTING"><span data-i18n="g4"></span></label><label><input type="checkbox" name="problem" value="NO_TIME_TEAM"><span data-i18n="g5"></span></label></div></fieldset>
+        <label><span data-i18n="r.q10"></span><textarea name="goal" rows="3" maxlength="600" placeholder="{{r.q10.ex}}" required></textarea></label>
+        <fieldset><legend data-i18n="r.q11"></legend><div class="chips"><label><input type="radio" name="decision" value="ME"><span>{{r.dec:0}}</span></label><label><input type="radio" name="decision" value="PARTNER"><span>{{r.dec:1}}</span></label><label><input type="radio" name="decision" value="OTHER"><span>{{r.dec:2}}</span></label></div></fieldset>
+        <fieldset><legend data-i18n="r.q12"></legend><div class="chips"><label><input type="radio" name="startWhen" value="THIS_WEEK"><span>{{r.o12:0}}</span></label><label><input type="radio" name="startWhen" value="THIS_MONTH"><span>{{r.o12:1}}</span></label><label><input type="radio" name="startWhen" value="EXPLORING"><span>{{r.o12:2}}</span></label></div></fieldset>
+      </div>
+      <p class="err" id="status2" role="alert" hidden></p>
+      <button class="btn" id="send2" data-i18n="r.next"></button>
+      <button class="back" type="button" id="backBtn" data-i18n="r.back"></button>
+    </form>
+    <p class="after" id="after" data-i18n="r.a1"></p>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p class="place"><b data-i18n="ft.city"></b><span data-i18n="ft.country"></span></p>
+  <div class="cols">
+    <nav aria-label="{{ft.c1}}"><h3 data-i18n="ft.c1"></h3>{{ft.services}}</nav>
+    <nav aria-label="{{ft.c2}}"><h3 data-i18n="ft.c2"></h3><a href="{{work}}">{{ft.s2:0}}</a><a href="#prices">{{ft.s2:1}}</a><a href="#how">{{ft.s2:2}}</a><a href="#faq">{{ft.s2:3}}</a><a href="#ask" data-go="diagnose" data-place="footer">{{ft.s2:4}}</a><a href="https://system.ogoperation.com">{{ft.s2:5}}</a></nav>
+    <address><h3 data-i18n="ft.c3"></h3><a href="tel:+971545313135" dir="ltr">+971 54 531 3135</a><a href="mailto:team@ogoperation.com" dir="ltr">team@ogoperation.com</a><a href="https://www.instagram.com/ogoperation" target="_blank" rel="noopener">{{ft.s3:0}}</a><a href="https://www.tiktok.com/@ogoperation" target="_blank" rel="noopener">{{ft.s3:1}}</a></address>
+  </div>
+  <p class="end"><img src="{{base}}icon-white.webp" alt="" width="34" height="34" loading="lazy"><span dir="ltr">© {{year}} Operation-Gen</span></p>
+</div></footer>
+<div class="dock" id="dock"><a class="btn" href="#ask" data-go="diagnose" data-place="dock" data-i18n="cta.main"></a><a class="btn line" id="dockOrder" href="#prices" data-order data-place="dock" data-i18n="cta.order"></a></div>
+<script>window.OG_HOME={{data}}</script>
+<script src="{{base}}site.js?v={{v}}"></script>
+<script src="{{base}}app.js?v={{v}}"></script>
+</body></html>
