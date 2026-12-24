@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE = 'https://mohamedashraf898.github.io/New-Era'; // the final domain goes here
+const SITE = process.env.SITE || 'https://mohamedashraf898.github.io/New-Era'; // the final domain goes here
 const NOINDEX = true; // false once the final domain is live
 const WORK = false; // true once /work/ and its pages exist: until then their links go to sections of this page
 const V = 40; // raise after every change to a css or js file
