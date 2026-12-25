@@ -93,8 +93,11 @@ h3{font-size:18px;line-height:1.5;font-weight:700}
 .ask input:focus,.ask textarea:focus,.ask select:focus{border-color:var(--ink);outline:0;box-shadow:0 0 0 1px var(--ink)}
 .ask .btn{width:100%}.ask .btn:disabled{opacity:.6;cursor:default}
 .ask form{display:grid;gap:18px}.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ask .card{position:relative}
+.phone>b{display:grid;place-items:center;padding:0 14px;border:1px solid #d9d0c8;border-radius:var(--b);background:var(--warm)}.ask small{font-weight:400;font-size:14.5px;color:var(--slate)}.ask legend+small{display:block;margin:-4px 0 8px}.qs{display:grid;gap:16px}.qs.link{gap:8px}.ask [hidden]{display:none}
+.nolink{justify-self:start;min-height:44px;padding:0 15px;border:1px solid #d9d0c8;border-radius:99px;background:#fff;font-size:16px;cursor:pointer}.big .chips{display:grid}.big .chips span{min-height:52px;border-radius:var(--b);font-weight:700}
+.fullnote{margin-top:10px;padding:12px 14px;border-radius:var(--b);background:var(--warm);font-size:15px;font-weight:700;color:var(--ink)}#privacy a{text-decoration:underline;text-underline-offset:3px}.ask .info{color:#15803d;font-size:15px}
 .phone{display:grid;grid-template-columns:auto 1fr;gap:8px;direction:ltr}.phone select{height:52px;border:1px solid #d9d0c8;border-radius:var(--b);background:#fff;padding:0 10px;font-weight:400;font-size:16px}
-[dir=rtl] .phone input,[dir=rtl] input[type=email],[dir=rtl] input[name=link]{text-align:right}
+[dir=rtl] .phone input,[dir=rtl] input[type=email],[dir=rtl] input[name=link],[dir=rtl] input[name=site]{text-align:right}
 .mode{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--warm)}.mode button{min-height:46px;border:0;border-radius:11px;background:none;font-weight:700;cursor:pointer;color:var(--slate)}.mode button[aria-pressed=true]{background:var(--ink);color:#fff}
 .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.prog span{grid-column:1/-1;font-size:15px;color:var(--slate)}.prog i{height:4px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--red)}
 .ask fieldset{border:0;margin:0;padding:0;min-width:0}.ask legend{font-weight:700;font-size:16px;padding:0;margin-bottom:8px}

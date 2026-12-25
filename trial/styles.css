@@ -395,6 +395,10 @@ div.steps span.on { background: var(--red); }
 .ty-main { padding: 28px 0 60px; display: grid; gap: 18px; }
 .ty-ok { color: #15803d; font-weight: 700; font-size: 15px; }
 .ty-h { font-size: clamp(24px, 4vw, 34px); font-weight: 900; }
+.ty-sub { font-size: 17px; line-height: 1.7; }
+.ty-ok[hidden], .ty-sub[hidden] { display: none; }
+.ty-call { font-size: 15px; text-align: center; color: var(--grey-5); }
+.ty-call a { color: #c0121b; font-weight: 700; white-space: nowrap; }
 .ty-video { margin: 0; position: relative; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, var(--red), #1b1b1b); max-width: 360px; width: 100%; justify-self: center; aspect-ratio: 9 / 16; }
 .ty-video[hidden] { display: none; }
 .ty-video video { width: 100%; height: 100%; object-fit: cover; display: block; }

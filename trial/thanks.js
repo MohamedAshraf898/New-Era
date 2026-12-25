@@ -22,8 +22,6 @@
   const mine = saved.token === token;
   const lead = { name: mine ? saved.name : '', email: mine ? saved.email : '', phone: mine ? saved.phone || '' : '' };
 
-  const wa = $('tyWa');
-  wa.href = `https://wa.me/971545313135?text=${encodeURIComponent(t('wa.done'))}`;
   const message = (key) => { $('tyMsgText').textContent = t(key); $('tyMsg').hidden = false; };
 
   // the welcome video: the same 30-second video everywhere, silent with captions
@@ -35,7 +33,19 @@
     $('tyVideo').hidden = false;
   }
 
-  // no booking link yet: say what happens next and offer WhatsApp
+  // the Lead for Meta, once: the system said this one counts (app.js keeps the answer)
+  if (mine && saved.meta) {
+    window.OG_TRACK('Lead', { content_name: 'website form' }, token);
+    saved.meta = false;
+    try { sessionStorage.setItem('og-lead', JSON.stringify(saved)); } catch { /* ignore */ }
+  }
+  const order = q.get('for') === 'order';
+  // not ready to start: their answers are saved, and there is no calendar
+  const notReady = () => { document.querySelector('.ty-ok').hidden = true; $('tyVideo').hidden = true; $('tyH').textContent = t('ty.hNotReady'); message('ty.notReady'); };
+  const sub = (store) => { if (!order) { $('tySub').textContent = t(store ? 'ty.sub.store' : 'ty.sub.other'); $('tySub').hidden = false; } };
+  if (mine && saved.ready === false) { notReady(); return; }
+
+  // no booking link yet: say what happens next
   if (!C.bookingUrl) {
     $('tyH').textContent = t('ty.hNoBook');
     message('ty.noCal');
@@ -49,8 +59,11 @@
     if (token && !lead.email) {
       const b = await fetch(`${C.api}/lead/${encodeURIComponent(token)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (b?.booked) { message('ty.booked'); return; }
+      if (b?.ready === false) { notReady(); return; }
+      saved.store = b?.store;
       if (b) { lead.name = b.name || b.firstName; lead.email = b.email; lead.phone = b.phone; }
     }
+    sub(saved.store);
     const p = new URLSearchParams();
     if (lead.name) p.set('Name', lead.name);
     if (lead.email) p.set('Email', lead.email);

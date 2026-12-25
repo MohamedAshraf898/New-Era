@@ -1,5 +1,6 @@
 // The home page: picking services, and the form in its two modes.
-//   diagnose  3 steps: the end of step 1 creates the lead (POST /lead), the end of step 3 adds the answers (/details)
+//   diagnose  3 steps: the end of step 1 creates the lead (POST /lead), the end of step 3 adds the answers (/details).
+//             Step 2 follows the project: sells products, offers services, has a product but does not sell yet, or an idea
 //   order     1 step: the chosen services go straight to the system
 // Texts, language and services come from build.js (window.OG_HOME).
 (() => {
@@ -40,6 +41,7 @@
     $('total').hidden = !list.length;
     $('totalNames').textContent = list.map((s) => s.name).join(ar ? '، ' : ', ');
     $('totalSum').textContent = $('formSum').textContent = sumText();
+    $('fullNote').hidden = !list.some((s) => s.full);
     $('dockOrder').textContent = list.length ? fill('dock.count', { n: list.length }) : T['cta.order'];
     $('dockOrder').href = list.length ? '#ask' : '#prices';
     if (list.length) $('dockOrder').dataset.go = 'order'; else delete $('dockOrder').dataset.go;
@@ -70,6 +72,7 @@
       SERVICES.forEach((s) => {
         const it = items.find((x) => x.id === s.id) || items.find((x) => s.names.includes(x.nameAr) || s.names.includes(x.name));
         s.id = it ? it.id : null; // not in the menu: the order names it in the message instead
+        s.full = !!it?.full; // the waiting list is on
         if (it && s.price !== null && it.priceType === (s.monthly ? 'MONTHLY' : 'FIXED')) s.price = it.price;
       });
       draw();
@@ -85,24 +88,32 @@
   let step = 1;
   let token = '';
   let busy = false;
-  const tokens = new Map(); // the same details sent again (back, or a retry) keep their lead instead of making a second one
+  let sent = ''; // step 1 as it was last saved: nothing goes out again when they come back and change nothing
+  let moved = false; // said they sell but have no link: the questions changed to "has a product, not selling yet"
   const val = (form, name) => (form.elements[name]?.value ?? '').trim();
-  const checked = (name) => all(`[name="${name}"]:checked`, form2).map((i) => i.value);
+  const checked = (name, form = form2) => all(`[name="${name}"]:checked`, form).map((i) => i.value);
+  const one = (name, form = form2) => checked(name, form)[0] ?? null;
   const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
-  const phoneOk = (v) => v.replace(/\D/g, '').length >= 6;
-  const fullPhone = () => `${form1.elements.cc.value} ${val(form1, 'phone')}`.trim();
+  // a UAE mobile: 9 digits starting with 5, whatever was typed before them (0, 971, 00971)
+  const digits = (v) => v.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').replace(/^(00971|971)/, '').replace(/^0/, '');
+  const phoneOk = (v) => /^5\d{8}$/.test(digits(v));
+  const fullPhone = () => `+971${digits(val(form1, 'phone'))}`;
+  const path = () => { const st = moved ? 'NOT_STARTED' : one('projectStage', form1); return st === 'SELLING' ? one('offering') ?? 'PRODUCTS' : st; };
 
   function drawForm() {
     const order = mode === 'order';
     form1.hidden = step !== 1; form2.hidden = step === 1;
+    all('[data-only]').forEach((d) => { d.hidden = d.dataset.only !== mode; });
+    all('[data-path]').forEach((d) => { d.hidden = !d.dataset.path.split(' ').includes(path()); });
+    $('privacy').hidden = step !== 3;
     all('[data-step]', form2).forEach((d) => { d.hidden = Number(d.dataset.step) !== step; });
     $('pickBox').hidden = !order; $('prog').hidden = order;
     $('progText').textContent = `${fill('r.step', { n: step })}: ${T[names[step - 1]]}`;
     [1, 2, 3].forEach((n) => $(`stepBar${n}`).classList.toggle('on', n <= step));
     $('next1').textContent = order ? T['o.send'] : T['r.next'];
     $('send2').textContent = step === 3 ? T['r.send'] : T['r.next'];
-    $('after').textContent = order ? T['o.after'] : T[`r.a${step}`];
-    say(1, ''); say(2, '');
+    $('after').textContent = order ? T['o.after'] : step === 3 ? '' : T[`r.a${step}`];
+    say(1, ''); say(2, ''); $('status2').className = 'err';
   }
   function setMode(m) {
     if (busy) return;
@@ -111,20 +122,25 @@
     all('[data-title]').forEach((h) => { h.hidden = h.dataset.title !== m; });
     drawForm();
   }
-  function say(n, text) { const p = $(`status${n}`); p.textContent = text; p.hidden = !text; }
-  const go = (n) => { step = n; drawForm(); $('ask').scrollIntoView(); (n === 1 ? form1.elements.name : form2.querySelector(`[data-step="${n}"] input`)).focus({ preventScroll: true }); };
+  // the message shows above the button, or under the question it is about (at), so it is in view with it
+  function say(n, text, at) { const p = $(`status${n}`); if (at) at.after(p); else $(n === 1 ? 'next1' : 'send2').before(p); p.textContent = text; p.hidden = !text; }
+  const go = (n) => { step = n; drawForm(); $('ask').scrollIntoView(); (n === 1 ? form1.elements.name : form2.querySelector(`[data-step="${n}"] :is(input, textarea)`)).focus({ preventScroll: true }); };
 
   // the first question on this screen without a (valid) answer: name it and move there
   const okValue = (el) => { const v = el.value.trim(); return el.name === 'email' ? emailOk(v) : el.name === 'phone' ? phoneOk(v) : el.name === 'name' ? v.length >= 2 : Boolean(v); };
   function complete() {
     const n = step === 1 ? 1 : 2;
-    const el = all(`[data-step="${step}"] input, [data-step="${step}"] textarea, [data-step="${step}"] fieldset`).find((x) => {
-      if (x.id === 'pickBox' || x.closest('#pickBox')) return false;
+    const el = all(`[data-step="${step}"] input:not([type=radio]):not([type=checkbox]), [data-step="${step}"] textarea, [data-step="${step}"] fieldset`).find((x) => {
+      if (x.id === 'pickBox' || x.closest('#pickBox') || x.closest('[hidden]')) return false;
       return x.tagName === 'FIELDSET' ? !x.querySelector('input:checked') : x.required && !okValue(x);
     });
     if (!el) { say(n, ''); return true; }
     const set = el.tagName === 'FIELDSET';
-    say(n, fill(set ? 'r.miss' : 'r.fill', { q: (set ? el.querySelector('legend') : el.closest('label').firstElementChild).textContent }));
+    const own = { link: 'r.e.link', phone: 'r.e.phone', email: el.value?.trim() ? 'r.e.email' : '' }[el.name];
+    $('status2').className = 'err';
+    const at = set ? el : el.closest('label');
+    if (own) { say(n, T[own], at); el.focus(); return false; }
+    say(n, fill(set ? 'r.miss' : 'r.fill', { q: (set ? el.querySelector('legend') : el.closest('label').firstElementChild).textContent }), at);
     (set ? el.querySelector('input') : el).focus();
     return false;
   }
@@ -146,21 +162,18 @@
     }
     return null;
   }
-  // creates the lead and keeps its token
+  // creates the lead (or corrects it, after going back) and keeps its token
   async function createLead(needs) {
-    const who = { name: val(form1, 'name'), email: val(form1, 'email'), phone: fullPhone(), brand: val(form1, 'brand') };
-    const key = JSON.stringify([who, needs]);
-    if (tokens.has(key)) { token = tokens.get(key); return true; }
-    const data = await post(`${API}/lead`, { ...who, needs, locale: lang, website: val(form1, 'website'), elapsedMs: Date.now() - opened, source: window.OG_SOURCE() }, 1);
+    const who = { name: val(form1, 'name'), email: val(form1, 'email'), phone: fullPhone() };
+    const more = needs ? { brand: val(form1, 'brand'), needs } : { v: 3, emirate: one('emirate', form1), callOk: one('callOk', form1) === 'yes', projectStage: one('projectStage', form1) };
+    const key = JSON.stringify([who, more]);
+    if (key === sent) return true;
+    const data = await post(`${API}/lead`, { ...who, ...more, ...(token && !needs ? { token } : {}), locale: lang, website: val(form1, 'website'), elapsedMs: Date.now() - opened, source: window.OG_SOURCE() }, 1);
     if (!data?.token) return false;
-    token = data.token;
-    const first = !tokens.size;
-    tokens.set(key, token);
-    try { sessionStorage.setItem('og-lead', JSON.stringify({ token, name: who.name, email: who.email, phone: who.phone })); } catch { /* private mode */ }
-    // one Lead per visitor, even when they come back and correct their details
-    if (first) track('Lead', { content_name: 'website form', mode }, token);
+    token = data.token; sent = key;
     return true;
   }
+  const keep = (more) => { try { sessionStorage.setItem('og-lead', JSON.stringify({ token, name: val(form1, 'name'), email: val(form1, 'email'), phone: fullPhone(), ...more })); } catch { /* private mode */ } };
   const stepped = new Set(); // each step is reported once, also after going back
   const stepDone = (n, more = {}) => { if (stepped.has(n)) return; stepped.add(n); custom('LeadStep', { step: n, ...more }); };
   const details = (body, n) => post(`${API}/lead/${encodeURIComponent(token)}/details`, body, n);
@@ -171,8 +184,9 @@
     if (busy) return;
     if (mode === 'order' && !chosen.size) { $('pickErr').hidden = false; $('needsList').querySelector('input').focus(); return; }
     if (!complete()) return;
+    form1.elements.phone.value = digits(val(form1, 'phone'));
     if (mode === 'diagnose') {
-      if (!await createLead(['DIAGNOSE'])) return;
+      if (!await createLead()) return;
       stepDone(1);
       go(2);
       return;
@@ -181,23 +195,39 @@
     const others = picked().filter((s) => !s.id).map((s) => s.name);
     if (!await createLead(ids.length ? ids : ['DIAGNOSE'])) return;
     if (others.length && !await details({ message: `طلب مباشر: ${others.join('، ')}` }, 1)) return;
+    custom('ServiceOrder', { services: picked().map((s) => s.key).join(',') });
+    keep({ ready: true });
     thanks();
   });
   form2.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy || !complete()) return;
-    if (step === 2) { stepDone(2); go(3); return; }
-    const one = (n) => checked(n)[0] ?? null;
-    const problem = checked('problem');
-    const ok = await details({
-      industry: one('industry'), link: val(form2, 'link'), sales: one('sales'), adSpend: one('adSpend'),
-      problem, goal: val(form2, 'goal'), decision: one('decision'), startWhen: one('startWhen'),
-    }, 2);
+    if (step === 2) { stepDone(2, { path: path() }); go(3); return; }
+    const p = path();
+    const selling = p === 'PRODUCTS' || p === 'SERVICES';
+    const body = {
+      v: 3, projectStage: selling ? 'SELLING' : p, goal: val(form2, 'goal'), decision: one('decision'), startWhen: one('startWhen'),
+      ...(selling ? { offering: p, brand: val(form2, 'brand'), activity: val(form2, 'activity'), adSpend: one('adSpend') } : {}),
+      ...(p === 'PRODUCTS' ? { link: val(form2, 'link'), sales: one('sales') } : p === 'SERVICES' ? { link: val(form2, 'site') } : {}),
+      ...(p === 'NOT_STARTED' ? { activity: val(form2, 'product'), ready: checked('ready'), saidSelling: moved, ...(moved ? { brand: val(form2, 'brand') } : {}) } : {}),
+      ...(p === 'IDEA' ? { activity: val(form2, 'idea') } : {}),
+    };
+    const ok = await details(body, 2);
     if (!ok) return;
-    stepDone(3, { problem: problem.join(',') });
+    stepDone(3, { path: p });
+    // Meta's Lead: only at the end, only stores and products, only when ready to start (the system decides). The
+    // thank-you page sends it, so leaving this page cannot cut it off.
+    keep({ ready: ok.ready, store: ok.store, meta: ok.metaLead });
     thanks();
   });
-  $('backBtn').addEventListener('click', () => { if (!busy) go(step - 1); });
+  $('backBtn').addEventListener('click', () => { if (busy) return; if (step === 2) moved = false; go(step - 1); });
+  $('noLink').addEventListener('click', () => { moved = true; drawForm(); $('status2').className = 'info'; say(2, T['r.moved']); $('ask').scrollIntoView(); form2.elements.product.focus({ preventScroll: true }); });
+  form2.addEventListener('change', (e) => {
+    if (e.target.name === 'offering') drawForm();
+    // "nothing yet" stands alone
+    if (e.target.name === 'ready' && e.target.checked) all('[name=ready]', form2).forEach((i) => { if ((i.value === 'NOTHING') !== (e.target.value === 'NOTHING')) i.checked = false; });
+  });
+  form1.addEventListener('change', (e) => { if (e.target.name === 'projectStage') moved = false; });
   document.querySelector('.card').addEventListener('input', () => custom('FormStart'), { once: true });
 
   // ── buttons ──
