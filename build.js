@@ -7,7 +7,7 @@ const path = require('path');
 const SITE = process.env.SITE || 'https://mohamedashraf898.github.io/New-Era'; // the final domain goes here
 const NOINDEX = true; // false once the final domain is live
 const WORK = false; // true once /work/ and its pages exist: until then their links go to sections of this page
-const V = 40; // raise after every change to a css or js file
+const V = 41; // raise after every change to a css or js file
 
 const texts = JSON.parse(fs.readFileSync(path.join(__dirname, 'templates/home-texts.json'), 'utf8'));
 const template = fs.readFileSync(path.join(__dirname, 'templates/home.html'), 'utf8');
@@ -18,16 +18,16 @@ const SERVICES = [
   { key: 'shoot', id: 'svc2c4eaa528805512d5f4693', price: 750 },
   { key: 'store', id: 'svc10bbeeaffddc1cc33adc66', price: 999 },
   { key: 'ads', id: 'svc32bac4eb910bb6838efc33', price: 1000, monthly: true },
-  { key: 'social', id: 'svc86dc2e3d73038667b0202e', price: 1499, monthly: true },
+  { key: 'social', id: 'svc86dc2e3d73038667b0202e', price: 1500, monthly: true },
   { key: 'design', id: null, price: 80, each: true },
   { key: 'edit', id: null, price: 150, each: true },
-  { key: 'brand', id: null, price: null },
+  { key: 'brand', id: null, price: 2500 },
 ];
 const LOGOS = [['maz', 'MAZ', 'MAZ', 253, 160], ['cloud-home', 'كلاود هوم', 'Cloud Home', 185, 160], ['baynounah', 'تمور بينونة', 'Baynounah Dates', 194, 63], ['mazzah', 'مزة', 'Mazzah', 234, 160], ['dropgear', 'دروب جير', 'Dropgear', 632, 160], ['najd-mill', 'مطحنة نجد', 'Najd Mill', 225, 160], ['limoona', 'ليمونة', 'Limoona', 813, 160], ['jukhat-aloud', 'جخة العود', 'Jukhat Aloud', 129, 160]];
 // texts the page needs that are not in home-texts.json: labels for screen readers, and the form's error messages
 const EXTRA = {
-  ar: { 'x.home': 'أوبريشن جين، الرئيسية', 'x.nav': 'الرئيسية', 'x.cloud': 'كلاود هوم', 'x.bay': 'تمور بينونة', 'x.mock': 'شكل توضيحي لحساب العميل', 'x.mode': 'نوع الطلب', 'x.cc': 'مفتاح الدولة', 'f.sending': 'جاري الإرسال…', 'e.generic': 'حدثت مشكلة. حاول مرة أخرى أو تواصل معنا على واتساب.', 'e.limit': 'لقد أرسلت أكثر من طلب بالفعل، سنتواصل معك قريبًا.' },
-  en: { 'x.home': 'Operation-Gen, home', 'x.nav': 'Main', 'x.cloud': 'Cloud Home', 'x.bay': 'Baynounah Dates', 'x.mock': 'Illustration of a client account', 'x.mode': 'Request type', 'x.cc': 'Country code', 'f.sending': 'Sending…', 'e.generic': 'Something went wrong. Please try again or message us on WhatsApp.', 'e.limit': 'You have sent several requests already. We will contact you soon.' },
+  ar: { 'x.home': 'أوبريشن جين، الرئيسية', 'x.nav': 'الرئيسية', 'x.cloud': 'كلاود هوم', 'x.bay': 'تمور بينونة', 'x.mock': 'شكل توضيحي لحساب العميل', 'x.mode': 'نوع الطلب', 'x.cc': 'مفتاح الدولة', 'f.sending': 'جاري الإرسال…', 'e.generic': 'حدثت مشكلة. حاول مرة أخرى، أو راسلنا على team@ogoperation.com.', 'e.limit': 'لقد أرسلت أكثر من طلب بالفعل، سنتواصل معك قريبًا.' },
+  en: { 'x.home': 'Operation-Gen, home', 'x.nav': 'Main', 'x.cloud': 'Cloud Home', 'x.bay': 'Baynounah Dates', 'x.mock': 'Illustration of a client account', 'x.mode': 'Request type', 'x.cc': 'Country code', 'f.sending': 'Sending…', 'e.generic': 'Something went wrong. Please try again, or email team@ogoperation.com.', 'e.limit': 'You have sent several requests already. We will contact you soon.' },
 };
 const META = {
   ar: { title: 'أوبريشن جين | وكالة تسويق ونمو المتاجر الإلكترونية في أبوظبي', desc: 'شركة تسويق إلكتروني في أبوظبي متخصصة في نمو المتاجر، وتخدم كل الإمارات: تحليل، وتصوير منتجات، وتصميم متجر إلكتروني، وإدارة إعلانات وسوشيال ميديا.' },
@@ -59,7 +59,7 @@ function page(lang) {
 
   const org = {
     '@context': 'https://schema.org', '@type': 'ProfessionalService', name: ar ? 'أوبريشن جين' : 'Operation-Gen', url: url(lang), image: `${SITE}/share.jpg`, logo: `${SITE}/icon.webp`,
-    description: META[lang].desc, telephone: '+971545313135', email: 'team@ogoperation.com', areaServed: 'AE',
+    description: META[lang].desc, email: 'team@ogoperation.com', areaServed: 'AE',
     address: { '@type': 'PostalAddress', addressLocality: ar ? 'أبوظبي' : 'Abu Dhabi', addressCountry: 'AE' },
     sameAs: ['https://www.instagram.com/ogoperation', 'https://www.tiktok.com/@ogoperation'],
   };
@@ -81,7 +81,7 @@ function page(lang) {
   const data = {
     lang, base,
     services: SERVICES.map((s) => ({ ...s, name: t(`s.${s.key}`), names: [texts.ar[`s.${s.key}`], texts.en[`s.${s.key}`]], unit: s.each ? t(`s.${s.key}.each`) : '', ask: s.key === 'design' ? t('s.design.form') : s.price === null ? t('o.ask') : '' })),
-    t: Object.fromEntries(['cta.order', 'dock.count', 's.month', 's.once', 's.rest', 's.agree', 'r.step', 'r.s1', 'r.s2', 'r.s3', 'r.next', 'r.send', 'r.a1', 'r.a2', 'r.a3', 'r.miss', 'r.fill', 'o.send', 'o.after', 'f.sending', 'e.generic', 'e.limit'].map((k) => [k, t(k)])),
+    t: Object.fromEntries(['cta.order', 'dock.count', 's.month', 's.once', 's.rest', 's.agree', 'r.step', 'r.s1', 'r.s2', 'r.s3', 'r.next', 'r.send', 'r.a1', 'r.a2', 'r.miss', 'r.fill', 'r.moved', 'r.e.link', 'r.e.phone', 'r.e.email', 'o.send', 'o.after', 'f.sending', 'e.generic', 'e.limit'].map((k) => [k, t(k)])),
   };
   const vars = {
     lang, dir: ar ? 'rtl' : 'ltr', base, v: V, year: 2026, head, faq, work,
@@ -90,6 +90,7 @@ function page(lang) {
     logos: LOGOS.map(([f, a, e, w, h]) => `<img src="${base}clients/${f}.webp" alt="${ar ? a : e}" width="${w}" height="${h}" loading="lazy">`).join(''),
     allwork: WORK ? `<a class="more" href="${work}">${esc(t('u.all'))}</a>` : '',
     'ft.services': slugs.map((s, n) => `<a href="${WORK ? `${work}${s}/` : '#prices'}">${esc(part('ft.s1', n))}</a>`).join(''),
+    privacy: esc(t('r.privacy')).replace(/\{(.+)\}/, `<a href="${base}privacy/${ar ? '' : '?lang=en'}" target="_blank" rel="noopener">$1</a>`),
     data: inJson(data),
   };
   for (const s of SERVICES) {
