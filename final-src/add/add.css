@@ -6,3 +6,10 @@
 .proof .logos img:hover { opacity: 1; }
 .proof .logos-marquee:focus-visible { outline: 3px solid var(--red); outline-offset: 6px; }
 @media (max-width: 640px) { .proof .logos { gap: 28px; } .proof .logos img { width: 104px; height: 50px; } }
+
+/* ── language button and the English pages ── */
+.nav .lang { white-space: nowrap; }
+@media (max-width: 420px) { .nav .lang { padding: 0 12px; font-size: 13px; } }
+html[lang='en'] .home-hero .hero-title { font-size: clamp(40px, 6.6vw, 92px); line-height: 1.04; letter-spacing: -.03em; max-width: 8.6em; }
+html[lang='en'] .home-hero .hero-title .nb { white-space: normal; }
+html[lang='en'] .ticker-track { text-transform: none; letter-spacing: 0; }

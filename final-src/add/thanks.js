@@ -1,6 +1,8 @@
 // The thank-you page: shows the right message, fills the booking page in, and reports Meta's Lead once.
 (() => {
   const q = new URLSearchParams(location.search);
+  // an older link asks for English on the Arabic address
+  if (q.get('lang') === 'en' && document.documentElement.lang === 'ar') { location.replace(`en/thanks.html${location.search}`); return; }
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem('og-lead') || '{}'); } catch { /* private mode */ }
   const token = q.get('t') || saved.token || '', mine = saved.token === token;
