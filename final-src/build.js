@@ -14,9 +14,10 @@ fs.cpSync(at('static'), OUT, { recursive: true, filter: (f) => !path.basename(f)
 const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), s); };
 
 // ── scripts and styles ──
+// ?d=2: browsers that kept the font from the old address would refuse it on the domain
 // the font: Thmanyah from the system's server (its files are not ours to publish in a public repository)
 let css = read('static', 'styles.css');
-for (const w of ['Regular', 'Medium', 'Bold', 'Black']) css = swap(css, new RegExp(`src: local\\("thmanyahsans-${w}"\\)[^;]*;`), `src: url('https://system.ogoperation.com/fonts/thmanyahsans-${w}.woff2') format('woff2');`, `font ${w}`);
+for (const w of ['Regular', 'Medium', 'Bold', 'Black']) css = swap(css, new RegExp(`src: local\\("thmanyahsans-${w}"\\)[^;]*;`), `src: url('https://system.ogoperation.com/fonts/thmanyahsans-${w}.woff2?d=2') format('woff2');`, `font ${w}`);
 put('styles.css', css);
 put('v3.css', `${read('static', 'v3.css')}\n${read('add', 'add.css')}`);
 // videos play inside the page from Vimeo; the draft played copies because its host blocks Vimeo
@@ -51,7 +52,7 @@ for (const file of walk(at('pages'))) {
   // clean addresses: work/index.html -> work/
   h = h.replace(/href="((?:[\w.-]+\/)*)index\.html(#[^"]*)?"/g, (_, dir, hash = '') => `href="${dir || './'}${hash}"`);
   h = h.replace(/((?:src|href)="[^":]+\.(?:css|js))"/g, `$1?v=${VER}"`);
-  h = swap(h, '<link rel="stylesheet"', ['Regular', 'Black'].map((w) => `<link rel="preload" href="https://system.ogoperation.com/fonts/thmanyahsans-${w}.woff2" as="font" type="font/woff2" crossorigin>`).join('') + '<link rel="stylesheet"', `${rel}: styles`);
+  h = swap(h, '<link rel="stylesheet"', ['Regular', 'Black'].map((w) => `<link rel="preload" href="https://system.ogoperation.com/fonts/thmanyahsans-${w}.woff2?d=2" as="font" type="font/woff2" crossorigin>`).join('') + '<link rel="stylesheet"', `${rel}: styles`);
   const page = rel.replace(/index\.html$/, ''), up = '../'.repeat(rel.split('/').length - 1);
   const versions = { ar: h, en: english(h, rel) };
   for (const [lang, html] of Object.entries(versions)) {
