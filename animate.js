@@ -8,9 +8,9 @@
     loader?.remove();
     return;
   }
-  loader.style.animation = 'none';
+  if (loader) loader.style.animation = 'none';
   // the intro plays from the top (unless a section link was opened)
-  if (!location.hash) { try { history.scrollRestoration = 'manual'; } catch { /* old browsers */ } scrollTo(0, 0); }
+  if (loader && !location.hash) { try { history.scrollRestoration = 'manual'; } catch { /* old browsers */ } scrollTo(0, 0); }
   gsap.registerPlugin(ScrollTrigger);
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,8 +27,11 @@
     el.innerHTML = words.map((w) => `<span class="w"><span class="wi">${esc(w)}</span></span>`).join(' ');
     return $$('.wi', el);
   }
-  const heroParts = $$('.hero-title [data-i18n]');
-  const heads = $$('h2[data-i18n]');
+  const heroParts = $$('.hero-title[data-split], .hero-title [data-split]');
+  const heads = $$('h2[data-split]');
+  gsap.config({ nullTargetWarn: false });
+  const has = (s) => !!$(s);
+  document.addEventListener('toggle', () => setTimeout(() => ScrollTrigger.refresh(), 480), true);
   heroParts.forEach(split);
   heads.forEach(split);
   const heroWords = () => heroParts.flatMap((p) => $$('.wi', p));
@@ -44,6 +47,7 @@
 
   // ── extra decor built in JS (no HTML noise) ──
   $$('.card').forEach((c) => {
+    if (!$('.card-num', c)) return;
     const big = document.createElement('span');
     big.className = 'card-big';
     big.setAttribute('aria-hidden', 'true');
@@ -59,7 +63,10 @@
     .fromTo(heroWords(), { yPercent: 120, rotate: 7 }, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.09 }, '<.1')
     .to('.hero-title em', { '--u': 1, duration: 1, ease: 'expo.inOut' }, '-=.7')
     .from('.hero-sub', { y: 40, autoAlpha: 0, duration: 1 }, '-=.9')
-    .from('.hero-ctas .btn', { y: 50, scale: 0.7, autoAlpha: 0, duration: 0.9, ease: 'back.out(2.2)', stagger: 0.12 }, '-=.8')
+    .from('.hero .c-back, .hero .who, .hero .c-big, .hero .c-tags, .deal', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, '-=.8')
+    .from('.c-cover img', { y: 80, rotate: () => 4 * dir(), autoAlpha: 0, duration: 1.3 }, 0.3)
+    .from('.hero .stats li, .c-stage, .hero .w-tabs', { y: 60, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.7)
+    .from('.hero .hero-ctas .btn', { y: 50, scale: 0.7, autoAlpha: 0, duration: 0.9, ease: 'back.out(2.2)', stagger: 0.12 }, '-=.8')
     .from('.hero-points li', { x: () => -40 * dir(), autoAlpha: 0, duration: 0.7, stagger: 0.1 }, '-=.6')
     .from('.ticker', { yPercent: 100, autoAlpha: 0, duration: 0.9 }, '-=.6')
     .from('.wa-float', { scale: 0, rotate: -200, duration: 1, ease: 'back.out(2)' }, '-=.5');
@@ -78,19 +85,28 @@
     intro.add(liveDash, '+=0.2');
   }
 
-  const seen = (() => { try { return sessionStorage.getItem('og-seen'); } catch { return null; } })();
-  try { sessionStorage.setItem('og-seen', '1'); } catch { /* private mode */ }
-  const speed = seen ? 0.45 : 1;
-  const counter = { v: 0 };
-  const num = $('#loaderNum');
-  gsap.timeline({ onComplete: () => loader.remove() })
-    .from('.loader-mark', { scale: 0.6, autoAlpha: 0, filter: 'blur(14px)', duration: 0.9 * speed, ease: 'expo.out' })
-    .to(counter, { v: 100, duration: 1.4 * speed, ease: 'power2.inOut', onUpdate: () => { num.textContent = Math.round(counter.v); } }, 0)
-    .to('.loader-bar i', { scaleX: 1, duration: 1.4 * speed, ease: 'power2.inOut' }, 0)
-    .to('.loader-inner', { scale: 0.85, autoAlpha: 0, duration: 0.45, ease: 'power3.in' })
-    .to('.lp-black', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=.1')
-    .to('.lp-red', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=.75')
-    .add(() => { html.classList.remove('loading'); intro.play(); ScrollTrigger.refresh(); }, '-=.75');
+  if (!loader) intro.play();
+  else {
+    const seen = (() => { try { return sessionStorage.getItem('og-seen'); } catch { return null; } })();
+    try { sessionStorage.setItem('og-seen', '1'); } catch { /* private mode */ }
+    const speed = seen ? 0.45 : 1;
+    const counter = { v: 0 };
+    const num = $('#loaderNum');
+    gsap.timeline({ onComplete: () => loader.remove() })
+      // identity 2027: the icon turns like a gear, a quarter at a time, then opens onto the name
+      .from('.loader-ico', { scale: 0.7, autoAlpha: 0, duration: 0.35 * speed, ease: 'power2.out' }, 0)
+      .to('.loader-ico', { rotation: 90, duration: 0.35 * speed, ease: 'power3.inOut' }, 0)
+      .to('.loader-ico', { rotation: 180, duration: 0.35 * speed, ease: 'power3.inOut' }, 0.35 * speed)
+      .to('.loader-ico', { rotation: 270, duration: 0.35 * speed, ease: 'power3.inOut' }, 0.7 * speed)
+      .to('.loader-ico', { rotation: 360, duration: 0.35 * speed, ease: 'power3.inOut' }, 1.05 * speed)
+      .from('.loader-mark', { y: 12, autoAlpha: 0, duration: 0.6 * speed, ease: 'power2.out' }, 0.75 * speed)
+      .to(counter, { v: 100, duration: 1.4 * speed, ease: 'power2.inOut', onUpdate: () => { num.textContent = Math.round(counter.v); } }, 0)
+      .to('.loader-bar i', { scaleX: 1, duration: 1.4 * speed, ease: 'power2.inOut' }, 0)
+      .to('.loader-inner', { scale: 0.85, autoAlpha: 0, duration: 0.45, ease: 'power3.in' })
+      .to('.lp-black', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=.1')
+      .to('.lp-red', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=.75')
+      .add(() => { html.classList.remove('loading'); intro.play(); ScrollTrigger.refresh(); }, '-=.75');
+  }
 
   // ══════════════ LIVE DASHBOARD LOOP ══════════════
   function liveDash() {
@@ -144,7 +160,7 @@
     addEventListener('pointermove', (e) => { gsap.to([dot, ring], { autoAlpha: 1, duration: 0.3, overwrite: 'auto' }); dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
     document.addEventListener('pointerleave', () => gsap.to([dot, ring], { autoAlpha: 0, duration: 0.3 }));
     document.addEventListener('pointerover', (e) => {
-      const hot = e.target.closest('a, button, select, input, textarea, .card, .why-list li');
+      const hot = e.target.closest('a, button, select, input, textarea, label, summary, .card, .why-list li');
       gsap.to(ring, { scale: hot ? 1.9 : 1, duration: 0.35, ease: 'power3.out' });
       gsap.to(dot, { scale: hot ? 0 : 1, duration: 0.25 });
     });
@@ -152,7 +168,7 @@
     addEventListener('pointerup', () => gsap.to(ring, { scale: 1, duration: 0.4, ease: 'elastic.out(1,.4)' }));
 
     // magnetic buttons
-    $$('.btn, .wa-float, .lang, .nav .brand').forEach((el) => {
+    $$('.btn:not(.btn-block):not(.add), .wa-float, .lang, .nav .brand').forEach((el) => {
       const s = el.classList.contains('wa-float') ? 0.45 : 0.3;
       el.addEventListener('pointermove', (e) => {
         const r = el.getBoundingClientRect();
@@ -174,23 +190,25 @@
 
     // 3D tilt + spotlight on cards
     $$('.card').forEach((c) => {
+      const k = c.matches('.svc') ? 0.35 : 1; // the service cards hold a button and a list: a lighter tilt
       c.addEventListener('pointermove', (e) => {
         const r = c.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         c.style.setProperty('--mx', `${px * 100}%`);
         c.style.setProperty('--my', `${py * 100}%`);
-        gsap.to(c, { rotateY: (px - 0.5) * 16, rotateX: -(py - 0.5) * 14, z: 30, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(c, { rotateY: (px - 0.5) * 16 * k, rotateX: -(py - 0.5) * 14 * k, z: 30 * k, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
       });
       c.addEventListener('pointerleave', () => gsap.to(c, { rotateY: 0, rotateX: 0, z: 0, duration: 0.9, ease: 'elastic.out(1,.5)', overwrite: 'auto' }));
     });
   }
 
   // ══════════════ HERO ON SCROLL ══════════════
-  gsap.to('.hero-inner', { yPercent: 28, autoAlpha: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  if (has('.home-hero')) gsap.to('.home-hero .hero-inner', { yPercent: innerWidth < 900 ? 0 : 28, autoAlpha: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   if (dash) gsap.to(dash, { yPercent: -40, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
   // ticker: scroll speed skews it and speeds it up
   const track = $('#ticker');
+  if (track) {
   const tickerAnim = () => track.getAnimations?.()[0];
   let skew = 0;
   ScrollTrigger.create({
@@ -207,6 +225,7 @@
     const a = tickerAnim();
     if (a && a.playbackRate > 1) a.playbackRate = Math.max(1, a.playbackRate * 0.96);
   });
+  }
 
   // ══════════════ SECTION HEADINGS ══════════════
   const revealHead = (h, quick) => gsap.fromTo($$('.wi', h), { yPercent: 115, rotate: 5 }, { yPercent: 0, rotate: 0, duration: quick ? 0.8 : 1.2, ease: 'expo.out', stagger: quick ? 0.03 : 0.07 });
@@ -223,20 +242,25 @@
 
   // ══════════════ PROOF + TESTIMONIALS ══════════════
   $$('.stats strong').forEach((el) => {
-    const m = el.textContent.match(/^(\d+)(.*)$/);
-    if (!m) return;
-    const end = +m[1]; const suffix = m[2]; const o = { v: 0 };
-    el.textContent = `0${suffix}`;
-    gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => { el.textContent = `${Math.round(o.v)}${suffix}`; } });
+    // "+331", "AED 25M+", "2,000+", "42.2 مليار": the number counts up, the rest stays
+    el = $('bdi', el) || el;
+    if (el.children.length) return;
+    const m = el.textContent.match(/^(\D*)([\d,]+)(?![.\d])(.*)$/s);
+    if (!m || +m[2].replace(/,/g, '') < 9) return;
+    const end = +m[2].replace(/,/g, ''); const o = { v: 0 };
+    const put = (v) => { el.textContent = m[1] + (m[2].includes(',') ? Math.round(v).toLocaleString('en-US') : Math.round(v)) + m[3]; };
+    put(0);
+    gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate: () => put(o.v), onComplete: () => put(end) });
   });
-  [['.stats li', 0.08], ['.logos-marquee', 0], ['.quote', 0.1], ['.pain', 0.1], ['.pain-turn', 0], ['.faq-list details', 0.06], ['.pf', 0.08]].forEach(([sel, st]) => {
+  [['main > section:not(.hero) .stats li', 0.08], ['.roas', 0], ['.logos-marquee', 0], ['.show-card', 0], ['.offer', 0], ['.w-card', 0.1], ['.row', 0.06], ['.brand-c', 0.08], ['.case', 0.1], ['.duo > article', 0.12], ['.tools li', 0.03], ['.logo-wall li', 0.02], ['.pics figure', 0.06], ['.incl li', 0.05], ['.w-wall figure', 0.05], ['.w-pair', 0.08], ['.w-store', 0.1], ['.w-more li', 0.06], ['.w-proof .card', 0.1], ['.c-box', 0.12], ['.c-quote', 0], ['.c-step', 0], ['.terms li', 0.05], ['.shot', 0], ['.phones', 0], ['.pain-turn', 0], ['.faq-list details', 0.06], ['.pf', 0.08]].forEach(([sel, st]) => {
+    if (!has(sel)) return;
     gsap.set(sel, { y: 50, autoAlpha: 0 });
     ScrollTrigger.batch(sel, { start: 'top 94%', once: true, onEnter: (b) => gsap.to(b, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: st }) });
   });
 
   // ══════════════ SERVICES ══════════════
-  gsap.set('.card', { y: 120, rotateX: -30, autoAlpha: 0, transformPerspective: 1000, transformOrigin: '50% 100%' });
-  ScrollTrigger.batch('.card', {
+  if (has('.svc')) gsap.set('.svc', { y: 120, rotateX: -30, autoAlpha: 0, transformPerspective: 1000, transformOrigin: '50% 100%' });
+  if (has('.svc')) ScrollTrigger.batch('.svc', {
     start: 'top 92%', once: true,
     onEnter: (batch) => {
       gsap.to(batch, { y: 0, rotateX: 0, autoAlpha: 1, duration: 1.3, ease: 'expo.out', stagger: 0.12 });
@@ -246,29 +270,33 @@
   });
 
   // mega marquee moves with the scroll
+  if (has('.mega')) {
   gsap.fromTo('.mega-track', { xPercent: 0 }, { xPercent: -38, ease: 'none', scrollTrigger: { trigger: '.mega', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   gsap.from('.mega-track .star', { rotate: -360, ease: 'none', scrollTrigger: { trigger: '.mega', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+  }
 
   // ══════════════ PROCESS ══════════════
-  const steps = $$('.step');
-  const sweep = gsap.timeline({ scrollTrigger: { trigger: '.steps', start: 'top 80%', end: 'bottom 45%', scrub: 0.8 } });
-  steps.forEach((s, i) => {
-    sweep.to(s, { '--s': 1, ease: 'none', duration: 1, onStart: () => s.classList.add('lit'), onReverseComplete: () => s.classList.remove('lit') }, i);
-  });
-  gsap.set(steps, { y: 70, autoAlpha: 0 });
-  ScrollTrigger.batch(steps, {
-    start: 'top 90%', once: true,
-    onEnter: (batch) => {
-      gsap.to(batch, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: 0.15 });
-      batch.forEach((s, i) => gsap.delayedCall(i * 0.15, () => scramble($('.step-n', s), $('.step-n', s).textContent, 1.1)));
-    },
+  $$('ol.steps').forEach((list) => {
+    const steps = $$('.step', list);
+    const sweep = gsap.timeline({ scrollTrigger: { trigger: list, start: 'top 80%', end: 'bottom 45%', scrub: 0.8 } });
+    steps.forEach((s, i) => {
+      sweep.to(s, { '--s': 1, ease: 'none', duration: 1, onStart: () => s.classList.add('lit'), onReverseComplete: () => s.classList.remove('lit') }, i);
+    });
+    gsap.set(steps, { y: 70, autoAlpha: 0 });
+    ScrollTrigger.batch(steps, {
+      start: 'top 90%', once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: 0.15 });
+        batch.forEach((s, i) => { const n = $('.step-n', s); gsap.delayedCall(i * 0.15, () => scramble(n, n.textContent, 1.1)); });
+      },
+    });
   });
 
   // ══════════════ WHY ══════════════
-  gsap.from('.why-copy .btn', { y: 40, scale: 0.8, autoAlpha: 0, duration: 1, ease: 'back.out(2)', scrollTrigger: { trigger: '.why-copy .btn', start: 'top 92%', once: true } });
+  if (has('.why-copy .btn')) gsap.from('.why-copy .btn', { y: 40, scale: 0.8, autoAlpha: 0, duration: 1, ease: 'back.out(2)', scrollTrigger: { trigger: '.why-copy .btn', start: 'top 92%', once: true } });
   const whyItems = $$('.why-list li');
-  gsap.set(whyItems, { x: () => 90 * dir(), autoAlpha: 0, rotate: () => 3 * dir() });
-  ScrollTrigger.batch(whyItems, {
+  if (whyItems.length) gsap.set(whyItems, { x: () => 90 * dir(), autoAlpha: 0, rotate: () => 3 * dir() });
+  if (whyItems.length) ScrollTrigger.batch(whyItems, {
     start: 'top 92%', once: true,
     onEnter: (batch) => {
       gsap.to(batch, { x: 0, rotate: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out', stagger: 0.12 });
@@ -278,12 +306,15 @@
   whyItems.forEach((li) => li.addEventListener('pointerenter', () => gsap.fromTo($('.why-ico', li), { rotate: 0 }, { rotate: 360, scale: 1.4, duration: 0.7, ease: 'back.out(2)', onComplete: () => gsap.to($('.why-ico', li), { scale: 1, duration: 0.3 }) })));
 
   // ══════════════ REQUEST ══════════════
-  gsap.fromTo('#request', { clipPath: 'inset(6% 5% 6% 5% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '#request', start: 'top bottom', end: 'top 25%', scrub: true } });
+  if (has('.lead-card')) {
+  gsap.fromTo('#ask', { clipPath: 'inset(6% 5% 6% 5% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '#ask', start: 'top bottom', end: 'top 25%', scrub: true } });
   gsap.from('.lead-card', { y: 140, rotate: () => 5 * dir(), autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.lead-card', start: 'top 92%', once: true } });
-  gsap.from('#leadStep1 > *', { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.04, scrollTrigger: { trigger: '.lead-card', start: 'top 80%', once: true } });
+  gsap.from('#leadStep1 [data-step] > *', { y: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.04, scrollTrigger: { trigger: '.lead-card', start: 'top 80%', once: true } });
   gsap.from('.request-points li', { x: () => -50 * dir(), autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.request-points', start: 'top 92%', once: true } });
 
-  // ══════════════ CONTACT + FOOTER ══════════════
+  }
+
+  // ══════════════ FOOTER ══════════════
   gsap.set('.contact-item', { y: 60, scale: 0.88, autoAlpha: 0 });
   ScrollTrigger.batch('.contact-item', { start: 'top 94%', once: true, onEnter: (b) => gsap.to(b, { y: 0, scale: 1, autoAlpha: 1, duration: 1, ease: 'back.out(1.6)', stagger: 0.08 }) });
   gsap.from('.footer-row > *', { y: 30, autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.footer', start: 'top 98%', once: true } });
@@ -295,20 +326,10 @@
 
   // screen 2 of the form slides in
   const step2 = $('#leadStep2');
-  new MutationObserver(() => {
+  if (step2)   new MutationObserver(() => {
     if (step2.hidden) return;
     gsap.from('#leadStep2 > *', { x: () => -30 * dir(), autoAlpha: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04 });
   }).observe(step2, { attributes: true, attributeFilter: ['hidden'] });
-
-  // ══════════════ LANGUAGE SWITCH ══════════════
-  document.addEventListener('og:lang', () => {
-    heroParts.forEach(split);
-    heads.forEach(split);
-    gsap.fromTo(heroWords(), { yPercent: 120 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 });
-    heads.forEach((h) => { if (h.dataset.in) revealHead(h, true); else gsap.set($$('.wi', h), { yPercent: 115 }); });
-    gsap.fromTo('main', { autoAlpha: 0.4 }, { autoAlpha: 1, duration: 0.6 });
-    ScrollTrigger.refresh();
-  });
 
   // smooth scrolling for in-page links (CSS smooth scrolling is off while animating)
   document.addEventListener('click', (e) => {

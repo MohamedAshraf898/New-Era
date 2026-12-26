@@ -36,7 +36,7 @@
   };
 
   // ── Meta Pixel: loads only when an ID is set ──
-  if (CONFIG.pixelId) {
+  if (CONFIG.pixelId && !window.OG_DEMO) {
     /* eslint-disable */
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
@@ -44,5 +44,6 @@
     window.fbq('track', 'PageView');
   }
   // eventID is the lead's token, so a later server-side event for the same lead is not counted twice
+  window.OG_TRACK_CUSTOM = (event, params = {}) => { if (window.fbq) window.fbq('trackCustom', event, params); };
   window.OG_TRACK = (event, params = {}, eventID) => { if (window.fbq) window.fbq('track', event, params, eventID ? { eventID } : undefined); };
 })();

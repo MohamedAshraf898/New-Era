@@ -1,14 +1,8 @@
-# OG Performance — website
+# Operation-Gen website
 
-Static, bilingual (Arabic / English) website for OG Performance in red, white and black.
+Published by GitHub Pages from this branch: Arabic at the root, English in `en/`.
 
-- `index.html` — the page
-- `styles.css` — design (RTL-aware)
-- `i18n.js` — every text in English and Arabic
-- `app.js` — language switch, mobile menu, request form
+These files are built. The source is on the `final-site` branch, in `final-src/`:
+`node final-src/build.js <folder> https://mohamedashraf898.github.io/New-Era/ --live`, then copy the folder here.
 
-The request form posts to `https://system.ogoperation.com/api/public/website-request`, which creates the
-visitor as a lead client and a new request in the OG system. The system only accepts the form from
-`https://ogoperation.com` and `https://www.ogoperation.com` (add more origins with the `WEBSITE_ORIGINS` setting).
-
-No build step: serve the folder as-is (GitHub Pages, Cloudflare Pages, any static host).
+The site before 26 December 2026 is at the tag `before-final-site`. `trial/`, `original/` and `final/` are earlier trial links.

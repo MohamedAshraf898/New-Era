@@ -1,67 +1,33 @@
-// The thank-you page: the welcome video and the booking calendar, right after the form, while the person is still warm.
+// The thank-you page: shows the right message, fills the booking page in, and reports Meta's Lead once.
 (() => {
-  const C = window.OG_CONFIG;
-  const I18N = window.OG_I18N;
   const q = new URLSearchParams(location.search);
-  const lang = ['en', 'ar'].includes(q.get('lang')) ? q.get('lang') : (() => { try { return localStorage.getItem('og-lang') || 'ar'; } catch { return 'ar'; } })();
-  const t = (k) => I18N[lang][k] ?? I18N.en[k] ?? k;
-  const $ = (id) => document.getElementById(id);
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = t('ty.title');
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-
+  // an older link asks for English on the Arabic address
+  if (q.get('lang') === 'en' && document.documentElement.lang === 'ar') { location.replace(`en/thanks.html${location.search}`); return; }
   let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem('og-lead') || '{}'); } catch { /* ignore */ }
-  const token = q.get('t') || saved.token || '';
-  const mine = saved.token === token;
-  const lead = { name: mine ? saved.name : '', email: mine ? saved.email : '', phone: mine ? saved.phone || '' : '' };
-
-  const wa = $('tyWa');
-  wa.href = `https://wa.me/971545313135?text=${encodeURIComponent(t('wa.done'))}`;
-  const message = (key) => { $('tyMsgText').textContent = t(key); $('tyMsg').hidden = false; };
-
-  // the welcome video: the same 30-second video everywhere, silent with captions
-  if (C.videoUrl) {
-    const v = $('tyVideoEl');
-    v.src = C.videoUrl;
-    const vtt = C.videoCaptions?.[lang];
-    if (vtt) v.innerHTML = `<track kind="captions" srclang="${lang}" src="${vtt}" default>`;
-    $('tyVideo').hidden = false;
+  try { saved = JSON.parse(sessionStorage.getItem('og-lead') || '{}'); } catch { /* private mode */ }
+  const token = q.get('t') || saved.token || '', mine = saved.token === token;
+  if (!mine) saved = {};
+  const order = q.get('for') === 'order';
+  const show = (kind) => document.querySelectorAll('[data-for]').forEach((s) => { s.hidden = s.dataset.for !== kind; });
+  const fill = ({ name, email, phone }) => {
+    const p = Object.entries({ Name: name, Email: email, 'Contact Number': phone && phone.replace(/[^\d+]/g, ''), timezone: 'Asia/Dubai' }).filter(([, v]) => v);
+    // after the #, where Zoho's page reads it; it never reaches a server log
+    document.querySelectorAll('a[href*="zohobookings.com"]').forEach((a) => { a.href = `${a.href.split('?')[0]}?${p.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&')}`; });
+  };
+  show(order ? 'order' : saved.ready === false ? 'later' : 'diagnose');
+  fill(saved);
+  // the Lead for Meta, once: the system said this one counts (app.js keeps the answer)
+  if (saved.meta) {
+    window.OG_TRACK('Lead', { content_name: 'website form' }, token);
+    saved.meta = false;
+    try { sessionStorage.setItem('og-lead', JSON.stringify(saved)); } catch { /* private mode */ }
   }
-
-  // no booking link yet: say what happens next and offer WhatsApp
-  if (!C.bookingUrl) {
-    $('tyH').textContent = t('ty.hNoBook');
-    message('ty.noCal');
-    return;
+  // opened later or in another tab: the system gives the details back for this request
+  if (token && !saved.email) {
+    fetch(`${window.OG_CONFIG.api}/lead/${encodeURIComponent(token)}`).then((r) => (r.ok ? r.json() : null)).then((b) => {
+      if (!b) return;
+      if (!order && b.ready === false) show('later');
+      fill({ name: b.name || b.firstName, email: b.email, phone: b.phone });
+    }).catch(() => {});
   }
-
-  // the Zoho Bookings calendar inside the page, name, email and phone already filled in from the form
-  // (opened later or in another tab: the system gives them back for this request's token). Zoho tells the system
-  // about the booking itself (a Custom Function on "Booked"), matched to this lead by email or phone.
-  async function calendar() {
-    if (token && !lead.email) {
-      const b = await fetch(`${C.api}/lead/${encodeURIComponent(token)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (b?.booked) { message('ty.booked'); return; }
-      if (b) { lead.name = b.name || b.firstName; lead.email = b.email; lead.phone = b.phone; }
-    }
-    const p = new URLSearchParams();
-    if (lead.name) p.set('Name', lead.name);
-    if (lead.email) p.set('Email', lead.email);
-    if (lead.phone) p.set('Contact Number', lead.phone.replace(/[^\d+]/g, ''));
-    p.set('timezone', 'Asia/Dubai');
-    // the prefill lives after the # (Zoho's page reads it there); URLSearchParams writes spaces as +, Zoho wants %20
-    const src = `${C.bookingUrl}${C.bookingUrl.includes('?') ? '&' : '?'}${p.toString().replace(/\+/g, '%20')}`;
-    const f = document.createElement('iframe');
-    f.src = src;
-    f.title = t('ty.bookTitle');
-    f.loading = 'eager';
-    f.style.cssText = 'width:100%;height:100%;border:0';
-    $('tyCal').replaceChildren(f);
-    $('tyBook').hidden = false;
-  }
-  calendar();
-
-  $('tyLater').addEventListener('click', () => { $('tyBook').hidden = true; message('ty.laterDone'); });
 })();
