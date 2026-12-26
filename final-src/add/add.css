@@ -1,0 +1,8 @@
+/* client logos on the move: the wall's own look (white on black, no boxes), in one line that runs edge to edge */
+.proof .logos-marquee { margin-top: 32px; }
+.proof .logos { gap: 44px; align-items: center; }
+.proof .logos li { width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; }
+.proof .logos img { display: block; width: 132px; height: 62px; max-height: none; object-fit: contain; filter: invert(1) brightness(1.5); opacity: .8; transition: opacity .2s; }
+.proof .logos img:hover { opacity: 1; }
+.proof .logos-marquee:focus-visible { outline: 3px solid var(--red); outline-offset: 6px; }
+@media (max-width: 640px) { .proof .logos { gap: 28px; } .proof .logos img { width: 104px; height: 50px; } }
