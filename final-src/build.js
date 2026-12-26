@@ -61,6 +61,8 @@ for (const file of walk(at('pages'))) {
   h = h.replace(/href="((?:[\w.-]+\/)*)index\.html(#[^"]*)?"/g, (_, dir, hash = '') => `href="${dir || './'}${hash}"`);
   h = h.replace(/((?:src|href)="[^":]+\.(?:css|js))"/g, `$1?v=${VER}"`);
   h = swap(h, '<link rel="stylesheet"', ['Regular', 'Black'].map((w) => `<link rel="preload" href="https://system.ogoperation.com/fonts/thmanyahsans-${w}.woff2?d=2" as="font" type="font/woff2" crossorigin>`).join('') + '<link rel="stylesheet"', `${rel}: styles`);
+  // the icon in every size: Google and older browsers ask for the .ico, phones for the apple one. Raise ?i= when it changes.
+  h = swap(h, /<link rel="icon" href="([^"]*)favicon\.svg" type="image\/svg\+xml">/, '<link rel="icon" href="$1favicon.ico?i=2" sizes="32x32"><link rel="icon" href="$1favicon.svg?i=2" type="image/svg+xml"><link rel="icon" href="$1favicon-96.png?i=2" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="$1apple-touch-icon.png?i=2">', `icon in ${rel}`);
   const page = rel.replace(/index\.html$/, ''), up = '../'.repeat(rel.split('/').length - 1);
   const versions = { ar: h, en: english(h, rel) };
   for (const [lang, html] of Object.entries(versions)) {
