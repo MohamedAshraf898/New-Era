@@ -49,6 +49,12 @@ for (const file of walk(at('pages'))) {
     h = swap(h, '"price": 150, "each": true', '"price": 150, "was": 250, "each": true', 'editing price');
   }
   if (rel === 'thanks.html') h = swap(h, /<script>\{const q=new URLSearchParams[\s\S]*?<\/script>/, '<script src="thanks.js"></script>', 'thank-you script');
+  // the welcome email often lands under Promotions in Gmail
+  if (rel === 'thanks.html') {
+    const parts = h.split('اختر الموعد</a></div>');
+    if (parts.length !== 3) throw new Error('not found: thank-you buttons');
+    h = parts.join('اختر الموعد</a></div><p class="hero-sub mail-note">أرسلنا لك رابط الحجز بالإيميل أيضًا. إذا لم تجده، ابحث عنه في قسم العروض (Promotions) أو الرسائل غير المرغوبة.</p>');
+  }
   // clean addresses: work/index.html -> work/
   h = h.replace(/href="((?:[\w.-]+\/)*)index\.html(#[^"]*)?"/g, (_, dir, hash = '') => `href="${dir || './'}${hash}"`);
   h = h.replace(/((?:src|href)="[^":]+\.(?:css|js))"/g, `$1?v=${VER}"`);

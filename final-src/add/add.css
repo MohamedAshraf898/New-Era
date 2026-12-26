@@ -13,3 +13,5 @@
 html[lang='en'] .home-hero .hero-title { font-size: clamp(40px, 6.6vw, 92px); line-height: 1.04; letter-spacing: -.03em; max-width: 8.6em; }
 html[lang='en'] .home-hero .hero-title .nb { white-space: normal; }
 html[lang='en'] .ticker-track { text-transform: none; letter-spacing: 0; }
+
+.thanks .mail-note { font-size: 16px; margin-top: 18px; }
