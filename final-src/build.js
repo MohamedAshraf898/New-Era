@@ -6,7 +6,7 @@ const OUT = path.resolve(process.argv[2]), BASE = process.argv[3].replace(/\/?$/
 const at = (...p) => path.join(__dirname, ...p), read = (...p) => fs.readFileSync(at(...p), 'utf8');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : path.join(d, e.name)));
 // a replacement that must find its text: a new delivery that changes it stops the build instead of quietly losing the change
-const english = require('./en/en.js');
+const english = require('./en/en.js'), facts = require('./add/facts.js');
 const swap = (s, from, to, name) => { if (!(from instanceof RegExp ? from.test(s) : s.includes(from))) throw new Error(`not found: ${name}`); return s.replace(from, to); };
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -49,6 +49,8 @@ for (const file of walk(at('pages'))) {
     h = swap(h, '"price": 150, "each": true', '"price": 150, "was": 250, "each": true', 'editing price');
   }
   if (rel === 'thanks.html') h = swap(h, /<script>\{const q=new URLSearchParams[\s\S]*?<\/script>/, '<script src="thanks.js"></script>', 'thank-you script');
+  // the guide on choosing an agency, linked from every footer
+  h = swap(h, /(<a href="([^"]*)market\/index\.html">سوق الإمارات بالأرقام<\/a>)/, '$1<a href="$2choose-agency/index.html">كيف تختار شركة تسويق؟</a>', `${rel}: footer`);
   // clean addresses: work/index.html -> work/
   h = h.replace(/href="((?:[\w.-]+\/)*)index\.html(#[^"]*)?"/g, (_, dir, hash = '') => `href="${dir || './'}${hash}"`);
   h = h.replace(/((?:src|href)="[^":]+\.(?:css|js))"/g, `$1?v=${VER}"`);
@@ -64,7 +66,7 @@ for (const file of walk(at('pages'))) {
       const title = o.match(/<title>([^<]*)/)[1], desc = o.match(/name="description" content="([^"]*)"/)?.[1] ?? '';
       urls.push(url);
       const alt = [['ar', page], ['en', `en/${page}`], ['x-default', page]].map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${BASE}${u}">`).join('');
-      o = swap(o, '</title>', `</title><link rel="canonical" href="${url}">${alt}<meta property="og:type" content="website"><meta property="og:locale" content="${lang}_AE"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}og-share-${lang}.jpg"><meta name="twitter:card" content="summary_large_image">`, `${rel}: title`);
+      o = swap(o, '</title>', `</title><link rel="canonical" href="${url}">${alt}<meta property="og:type" content="website"><meta property="og:locale" content="${lang}_AE"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}og-share-${lang}.jpg"><meta name="twitter:card" content="summary_large_image">${facts({ BASE, url, page, lang, title, desc })}`, `${rel}: title`);
       if (LIVE) o = swap(o, '<meta name="robots" content="noindex, nofollow">', '', `${rel}: robots`);
     }
     put(folder + rel, o);
