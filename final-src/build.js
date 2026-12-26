@@ -51,6 +51,12 @@ for (const file of walk(at('pages'))) {
   if (rel === 'thanks.html') h = swap(h, /<script>\{const q=new URLSearchParams[\s\S]*?<\/script>/, '<script src="thanks.js"></script>', 'thank-you script');
   // the guide on choosing an agency, linked from every footer
   h = swap(h, /(<a href="([^"]*)market\/index\.html">سوق الإمارات بالأرقام<\/a>)/, '$1<a href="$2choose-agency/index.html">كيف تختار شركة تسويق؟</a>', `${rel}: footer`);
+  // the welcome email often lands under Promotions in Gmail
+  if (rel === 'thanks.html') {
+    const parts = h.split('اختر الموعد</a></div>');
+    if (parts.length !== 3) throw new Error('not found: thank-you buttons');
+    h = parts.join('اختر الموعد</a></div><p class="hero-sub mail-note">أرسلنا لك رابط الحجز بالإيميل أيضًا. إذا لم تجده، ابحث عنه في قسم العروض (Promotions) أو الرسائل غير المرغوبة.</p>');
+  }
   // clean addresses: work/index.html -> work/
   h = h.replace(/href="((?:[\w.-]+\/)*)index\.html(#[^"]*)?"/g, (_, dir, hash = '') => `href="${dir || './'}${hash}"`);
   h = h.replace(/((?:src|href)="[^":]+\.(?:css|js))"/g, `$1?v=${VER}"`);

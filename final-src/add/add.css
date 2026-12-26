@@ -18,3 +18,5 @@ html[lang='en'] .ticker-track { text-transform: none; letter-spacing: 0; }
 .guide .lead a, .g-links a { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
 .g-date { margin-top: 12px; font-size: 14px; color: var(--grey-5); } .g-proof { margin-top: 56px; }
 .g-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 18px; } .g-links a { display: inline-block; padding: 6px 0; }
+
+.thanks .mail-note { font-size: 16px; margin-top: 18px; }
